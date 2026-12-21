@@ -1,0 +1,2921 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Gömülü Sistem Tasarımı — Bölüm 1–6 Sınav Çalışma Rehberi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Carbon palette tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --error-container: #fff1f1;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #198038;
+      --warning: #b28600;
+      --warning-container: #fcf4d6;
+      --focus: #0f62fe;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2rem, 1.35rem + 2.4vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.09375rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Top Masthead */
+    .masthead {
+      border-bottom: var(--rule);
+      background-color: var(--background);
+      padding: var(--space-xl) var(--space-lg) var(--space-lg);
+    }
+    .masthead-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .masthead-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      margin: var(--space-sm) 0 var(--space-md);
+      color: var(--on-surface);
+      max-width: 24ch;
+    }
+    .masthead-title strong {
+      font-weight: 600;
+    }
+    .masthead-lede {
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-lg);
+    }
+
+    /* Key KPI strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .kpi-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .kpi-tile--primary {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+    .kpi-sub {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Main 2-column grid */
+    .page-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1240px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Sidebar Navigation */
+    .side-rail {
+      position: sticky;
+      top: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .side-nav {
+      background-color: var(--surface-container);
+      padding: var(--space-md) 0;
+    }
+    .side-nav-title {
+      padding: 0 var(--space-md) var(--space-sm);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-xs);
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 400;
+      border-left: 2px solid transparent;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      background-color: var(--surface-container-high);
+    }
+    .nav-link.is-active {
+      border-left: var(--indicator);
+      font-weight: 600;
+      background-color: var(--background);
+    }
+    .nav-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .nav-status-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--outline-variant);
+      flex-shrink: 0;
+    }
+    .nav-status-dot.is-done {
+      background-color: var(--tertiary);
+    }
+
+    /* Progress box */
+    .progress-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .progress-bar-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--surface-container-high);
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .progress-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Mobile quick nav */
+    .mobile-jump {
+      display: none;
+      background-color: var(--surface-container);
+      border-bottom: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      overflow-x: auto;
+      gap: var(--space-sm);
+    }
+    .mobile-jump-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      text-decoration: none;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border: var(--rule);
+      white-space: nowrap;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Main Content Column */
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3xl);
+    }
+
+    /* Chapter Section */
+    .chapter-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      scroll-margin-top: var(--space-lg);
+    }
+    .chapter-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .chapter-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: var(--space-xs) 0 0;
+    }
+    .chapter-title strong {
+      font-weight: 600;
+    }
+
+    .prose {
+      max-width: 68ch;
+      margin: 0;
+    }
+    .prose + .prose {
+      margin-top: var(--space-sm);
+    }
+
+    h3.subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: var(--space-md) 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+    h4.minihead {
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 600;
+      margin: var(--space-sm) 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+
+    /* Lists */
+    .fact-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-width: 68ch;
+    }
+    .fact-list li {
+      padding: var(--space-sm) 0;
+      border-top: var(--rule);
+    }
+    .fact-list li:last-child {
+      border-bottom: var(--rule);
+    }
+    .fact-list strong {
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    /* Layers & Callouts */
+    .layer {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+    }
+    .layer .layer {
+      background-color: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+    .callout {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md) var(--space-lg);
+      max-width: 68ch;
+    }
+    .callout--warn {
+      border-left-color: var(--error);
+      background-color: var(--error-container);
+    }
+    .callout--success {
+      border-left-color: var(--tertiary);
+      background-color: var(--tertiary-container);
+    }
+    .callout-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: var(--space-xs);
+      color: var(--on-surface);
+    }
+
+    /* Card Grids */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .info-card {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .info-card-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+      text-align: left;
+    }
+    table.data-table thead th {
+      background-color: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+    table.data-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+    }
+    table.data-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container);
+    }
+    .num {
+      font-family: var(--font-label);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Code Blocks */
+    pre.code-block {
+      background-color: var(--surface-container);
+      border-left: 2px solid var(--outline);
+      padding: var(--space-md);
+      margin: 0;
+      overflow-x: auto;
+      font-family: var(--font-label);
+      font-size: 0.84375rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+    }
+    code.inline-code {
+      font-family: var(--font-label);
+      font-size: 0.875em;
+      background-color: var(--surface-container);
+      padding: 0.1em 0.35em;
+      border-radius: var(--rounded);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn--primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn--primary:hover {
+      background-color: var(--primary-hover);
+    }
+    .btn--secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn--secondary:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn--ghost {
+      background-color: transparent;
+      color: var(--primary);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+    }
+    .btn--ghost:hover {
+      background-color: var(--surface-container);
+    }
+    .btn--done {
+      background-color: var(--tertiary-container);
+      color: var(--on-surface);
+      border-color: var(--tertiary);
+    }
+    .btn--sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: var(--label-size);
+      font-weight: 500;
+      font-family: var(--font-label);
+      white-space: nowrap;
+    }
+    .tag--green {
+      background-color: var(--tertiary-container);
+      color: var(--on-surface);
+    }
+
+    /* Interactive Lab Panels */
+    .lab-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      border-top: var(--indicator);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+    }
+    .lab-title {
+      font-weight: 600;
+      font-size: 1.125rem;
+      margin: var(--space-xs) 0 0;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .input-pair {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .carbon-input, .carbon-select {
+      height: 40px;
+      background-color: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+    }
+    .carbon-range {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 24px;
+      cursor: pointer;
+    }
+
+    /* SVG Diagram Container */
+    .viz-box {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      width: 100%;
+      overflow-x: auto;
+    }
+    .viz-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Interactive Tabs inside Labs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-size: 0.9375rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container-high);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Q&A Section */
+    .qa-block {
+      margin-top: var(--space-md);
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .qa-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      border-top: var(--rule);
+    }
+    .qa-item {
+      border-bottom: var(--rule);
+    }
+    .qa-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .qa-trigger {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      padding: var(--space-md) var(--space-sm);
+      min-height: 48px;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      cursor: pointer;
+      color: var(--on-surface);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+    .qa-trigger:hover {
+      background-color: var(--surface-container);
+    }
+    .qa-num {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--primary);
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+    .qa-chevron {
+      margin-left: auto;
+      flex-shrink: 0;
+      color: var(--on-surface-variant);
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+    .qa-trigger[aria-expanded="true"] .qa-chevron {
+      transform: rotate(180deg);
+    }
+    .qa-check-btn {
+      background: var(--surface-container);
+      border: var(--rule);
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 var(--space-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+    }
+    .qa-check-btn.is-checked {
+      background-color: var(--tertiary-container);
+      color: var(--on-surface);
+      border-color: var(--tertiary);
+      font-weight: 600;
+    }
+    .qa-answer {
+      display: none;
+      background-color: var(--surface-container);
+      padding: var(--space-md) var(--space-lg);
+      border-left: 2px solid var(--primary);
+      margin-bottom: var(--space-md);
+    }
+    .qa-answer.is-open {
+      display: block;
+    }
+    .qa-answer p {
+      margin: 0 0 var(--space-sm);
+      max-width: 68ch;
+    }
+    .qa-answer p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Quiz Section */
+    .quiz-card {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-sm);
+    }
+    .quiz-opt {
+      text-align: left;
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .quiz-opt:hover {
+      background-color: var(--surface-container-high);
+    }
+    .quiz-opt.is-selected {
+      border: 2px solid var(--primary);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 500;
+    }
+    .quiz-opt.is-correct {
+      border: 2px solid var(--tertiary);
+      background-color: var(--tertiary-container);
+      color: var(--on-surface);
+    }
+    .quiz-opt.is-wrong {
+      border: 2px solid var(--error);
+      background-color: var(--error-container);
+      color: var(--on-surface);
+    }
+    .quiz-feedback {
+      font-size: 0.9375rem;
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--outline);
+      background-color: var(--background);
+      display: none;
+    }
+    .quiz-feedback.is-visible {
+      display: block;
+    }
+
+    /* Container query example for component cards */
+    .card-wrapper { container-type: inline-size; }
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+    }
+    @container (max-width: 520px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--rule);
+      padding: var(--space-xl) var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 960px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-lg) var(--space-md) var(--space-2xl);
+      }
+      .side-rail {
+        position: static;
+      }
+      .side-nav {
+        display: none;
+      }
+      .mobile-jump {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .masthead {
+        padding: var(--space-lg) var(--space-md);
+      }
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+      }
+      .lab-panel, .layer {
+        padding: var(--space-md);
+      }
+      .qa-row {
+        grid-template-columns: 1fr;
+      }
+      .qa-check-btn {
+        justify-self: start;
+        margin-left: var(--space-sm);
+        margin-bottom: var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <span class="mono-label">GÖMÜLÜ SİSTEM TASARIMI · DERS KİTABI SINAV ÇALIŞMA REHBERİ</span>
+      <h1 class="masthead-title">Bölüm 1–6 <strong>Kapsamlı Özet ve Soru Bankası</strong></h1>
+      <p class="masthead-lede">
+        Donanım tanımından seri konsola, Buildroot ve QEMU emülasyonundan çapraz derlemeye, ev otomasyonu prototipinden pfSense ve Android dağıtımlarına kadar tüm üniteler; kitabın özgün teknik terimleri, etkileşimli laboratuvarları ve 50 bölüm sonu sorusunun gerekçeli yanıtlarıyla.
+      </p>
+
+      <div class="kpi-grid">
+        <div class="kpi-tile kpi-tile--primary">
+          <span class="mono-label">KAPSAM</span>
+          <div class="kpi-value">6 Bölüm</div>
+          <div class="kpi-sub">Temel kavramlar, Linux, Buildroot, C/C++, Otomasyon, Dağıtımlar</div>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">BÖLÜM SONU SORULARI</span>
+          <div class="kpi-value">50 Soru</div>
+          <div class="kpi-sub">1.6, 2.4, 3.7, 4.6 ve 5.9 sorularının tamamı yanıtlı</div>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">İNTERAKTİF LABORATUVAR</span>
+          <div class="kpi-value">6 Araç</div>
+          <div class="kpi-sub">NRE/Market, RS-232/TTL, Kalıp, FSM, Delab Protokol, Sınav</div>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">HEDEF MİMARİLER</span>
+          <div class="kpi-value">ARM &amp; x86</div>
+          <div class="kpi-sub">ALIX, VIA EPIA ITX, VersatilePB (QEMU) ve CF/Flash</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-jump" aria-label="Hızlı Bölüm Geçişi">
+    <a class="mobile-jump-link" href="#bolum-1">01 Tanım</a>
+    <a class="mobile-jump-link" href="#bolum-2">02 Geliştirme</a>
+    <a class="mobile-jump-link" href="#bolum-3">03 İşletim Sist.</a>
+    <a class="mobile-jump-link" href="#bolum-4">04 Uygulama</a>
+    <a class="mobile-jump-link" href="#bolum-5">05 Ev Otomasyon</a>
+    <a class="mobile-jump-link" href="#bolum-6">06 Dağıtımlar</a>
+    <a class="mobile-jump-link" href="#bolum-7">07 Karma Sınav</a>
+  </nav>
+
+  <div class="page-grid">
+    <aside class="side-rail" aria-label="Bölüm Gezintisi ve İlerleme">
+      <nav class="side-nav" id="side-nav">
+        <div class="side-nav-title">
+          <span class="mono-label">İÇİNDEKİLER</span>
+        </div>
+        <a class="nav-link is-active" href="#bolum-1" data-section="bolum-1">
+          <span><span class="nav-code">01</span> Gömülü Sistem Tanımı</span>
+          <span class="nav-status-dot" id="dot-bolum-1" aria-hidden="true"></span>
+        </a>
+        <a class="nav-link" href="#bolum-2" data-section="bolum-2">
+          <span><span class="nav-code">02</span> Linux Geliştirme Ortamı</span>
+          <span class="nav-status-dot" id="dot-bolum-2" aria-hidden="true"></span>
+        </a>
+        <a class="nav-link" href="#bolum-3" data-section="bolum-3">
+          <span><span class="nav-code">03</span> İşletim Sistemi ve Buildroot</span>
+          <span class="nav-status-dot" id="dot-bolum-3" aria-hidden="true"></span>
+        </a>
+        <a class="nav-link" href="#bolum-4" data-section="bolum-4">
+          <span><span class="nav-code">04</span> Uygulama Geliştirme</span>
+          <span class="nav-status-dot" id="dot-bolum-4" aria-hidden="true"></span>
+        </a>
+        <a class="nav-link" href="#bolum-5" data-section="bolum-5">
+          <span><span class="nav-code">05</span> Ev Otomasyonu Örneği</span>
+          <span class="nav-status-dot" id="dot-bolum-5" aria-hidden="true"></span>
+        </a>
+        <a class="nav-link" href="#bolum-6" data-section="bolum-6">
+          <span><span class="nav-code">06</span> pfSense ve Android</span>
+          <span class="nav-status-dot" id="dot-bolum-6" aria-hidden="true"></span>
+        </a>
+        <a class="nav-link" href="#bolum-7" data-section="bolum-7">
+          <span><span class="nav-code">07</span> Karma Sınav Testi</span>
+          <span class="nav-status-dot" id="dot-bolum-7" aria-hidden="true"></span>
+        </a>
+      </nav>
+
+      <div class="progress-panel" aria-live="polite">
+        <span class="mono-label">SINAV HAZIRLIK İLERLEMESİ</span>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="overall-progress-fill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progress-questions-label">0 / 50 Soru</span>
+          <span id="progress-chapters-label">0 / 6 Bölüm</span>
+        </div>
+        <div class="progress-meta">
+          <span id="progress-quiz-label">Test: 0 / 12</span>
+          <span id="progress-percent-label">%0</span>
+        </div>
+        <button type="button" class="btn btn--secondary btn--sm" id="reset-progress-btn" onclick="handleResetProgress(this)">
+          İlerlemeyi Sıfırla
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-column">
+
+      <!-- ==================== BÖLÜM 1 ==================== -->
+      <section id="bolum-1" class="chapter-section">
+        <div class="chapter-header">
+          <div>
+            <span class="mono-label">BÖLÜM 01 · TEMELLER, MALİYET VE TASARIM KOŞULLARI</span>
+            <h2 class="chapter-title">Gömülü Sistem <strong>Tanımı ve Anatomisi</strong></h2>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm" id="done-btn-1" onclick="toggleChapterDone('bolum-1')">
+            Bölümü Tamamlandı İşaretle
+          </button>
+        </div>
+
+        <p class="prose">
+          <strong>Gömülü sistem</strong>, belirli bir problemin çözümüne yönelik özel olarak tasarlanan ve programlanan, işlemci ile çevre birimlerinden oluşan elektronik bir sayısal sistemdir. Temel amacı donanım ve yazılımı tek bir veya az sayıda özelleşmiş işlevi verimli ve kullanışlı biçimde yerine getirmek üzere bir araya getirmektir.
+        </p>
+        <p class="prose">
+          Kullanımı 1960’larda mekanik telefon santrallerinin kontrolüne kadar uzanır; ilk hatırlanabilir örnek ise Charles Stark Draper ve ekibi tarafından geliştirilen ve Ay yolculuklarında iki adet kullanılan <strong>Apollo rehber bilgisayarı</strong>dır. Günümüzde ise yönlendiricilerden beyaz eşyalara, uydulardan kapı kilitlerine (Danny Hillis’in Hilton gözlemi) kadar her alana yayılmıştır. Disk sürücüsü bulunmayan gömülü sistemlerde ROM veya flash bellek içinde tutulan yazılıma <strong>bellenim (firmware)</strong> adı verilir.
+        </p>
+
+        <div class="callout">
+          <div class="callout-title">Üretkenlik Açığı (Productivity Gap)</div>
+          Moore Yasası uyarınca donanım kapasitesi katlanarak artarken, mühendislerin bu donanımı kullanarak ürün geliştirme hızı aynı oranda yükselmez. Donanım gelişim eğrisi ile ürün geliştirme eğrisi arasındaki bu büyüyen farka <strong>üretkenlik açığı</strong> denir. Bu kitap bu açığı kapatmak için sıfırdan donanım tasarımından ziyade işletim sistemi yüklenebilen arabirimli donanımlar üzerinde yazılım ve işletim sistemi geliştirmeye odaklanır.
+        </div>
+
+        <h3 class="subhead">1.1 Neden Gömülü Sistem? (5 Temel Boyut)</h3>
+        <ul class="fact-list">
+          <li><strong>1. Donanım:</strong> ARM, MIPS, PowerPC gibi çeşitli işlemci mimarileri kullanılır. Tek tip düşük seviyeli doğru akımla çalışır, güç yönetimi kritiktir. RAM, ROM ve G/Ç ihtiyaçları çok düşüktür. Hata ayıklama için işlemci içinde özel dahili devreler (örn. JTAG) bulunur.</li>
+          <li><strong>2. İşlev:</strong> Çoğu gömülü sistemin <strong>gerçek zamanlılık</strong> sorumluluğu vardır; ortamdaki değişikliklere gecikmeden tepki vermelidir. Bazen tek bir program sürekli yinelemeli döngü halinde çalışır.</li>
+          <li><strong>3. Güvenlik ve Süreklilik:</strong> Uzay araçları, deniz altı sistemleri, reaktör kontrolcüleri ve tren sinyalizasyonu gibi sistemler onarım için kapatılamaz; fabrika, asansör veya para transfer sistemlerinde kesinti yüksek maddi kayba yol açar.</li>
+          <li><strong>4. Tasarım Koşulları:</strong> Fiziksel alan küçüktür (örn. bozuk para boyutundaki <em>eSOM270</em> ve <em>eSOM300</em> modülleri). Sadece gereken donanım bulunur, mekanik parçalardan (disket, anahtar) güvenilirlik için kaçınılır.</li>
+          <li><strong>5. Maliyet:</strong> Milyonlarca adet üretilen ürünlerde birim başına 1 TL’lik artış milyonlarca TL fark yaratır. Bu nedenle tasarım koşulları ve maliyet açısından gömülü sistemler vazgeçilmezdir.</li>
+        </ul>
+
+        <h3 class="subhead">1.2 Maliyet Analizi ve Market Görüşü</h3>
+        <div class="card-grid">
+          <div class="info-card">
+            <span class="mono-label">NRE MALİYETİ</span>
+            <div class="info-card-title">Tekrarsız Mühendislik Maliyeti</div>
+            <p class="prose">İlk prototipin üretim maliyetidir; Ar-Ge ve sistem tasarım giderlerini kapsar ve üretim boyunca yalnızca <strong>bir kez</strong> ödenir.</p>
+          </div>
+          <div class="info-card">
+            <span class="mono-label">BİRİM &amp; TOPLAM MALİYET</span>
+            <div class="info-card-title">Ürün Başına Maliyet Formülü</div>
+            <p class="prose"><strong>Toplam Maliyet</strong> = NRE + (Birim Maliyet × Adet).<br><strong>Ürün Başına Maliyet</strong> = Toplam Maliyet / Üretilen Adet.</p>
+          </div>
+          <div class="info-card">
+            <span class="mono-label">ZAMAN MALİYETİ</span>
+            <div class="info-card-title">Prototip, Market ve Market Görüşü</div>
+            <p class="prose"><strong>Market zamanı</strong> (ortalama 8 ay) prototipten pazara çıkıştır. <strong>Market görüşü (W)</strong> ise en yüksek satış seviyesine ulaşma süresidir.</p>
+          </div>
+        </div>
+
+        <!-- İnteraktif Lab 1: NRE ve Market Görüşü Hesaplayıcı -->
+        <div class="lab-panel" id="lab-cost">
+          <div class="lab-header">
+            <div>
+              <span class="mono-label">İNTERAKTİF LABORATUVAR 01 · MALİYET &amp; ZAMAN ANALİZİ</span>
+              <h3 class="lab-title">NRE / Birim Maliyet ve Market Görüşü Simülatörü</h3>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn--secondary btn--sm" onclick="applyCostPreset(2000, 100, 1000)">Tablo 1.1 (A: 2k / 100)</button>
+              <button type="button" class="btn btn--secondary btn--sm" onclick="applyCostPreset(30000, 30, 1000)">Tablo 1.1 (B: 30k / 30)</button>
+              <button type="button" class="btn btn--secondary btn--sm" onclick="applyCostPreset(100000, 2, 100000)">Tablo 1.1 (C: 100k / 2)</button>
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <div class="field-group">
+              <label class="field-label" for="num-nre">NRE Maliyeti (₺)</label>
+              <div class="input-pair">
+                <input class="carbon-input" type="number" id="num-nre" min="0" max="500000" step="1000" value="30000" oninput="syncNreFromNumber(this.value)">
+                <input class="carbon-range" type="range" id="rng-nre" min="0" max="250000" step="1000" value="30000" oninput="syncNreFromSlider(this.value)" aria-label="NRE Maliyeti kaydırıcı">
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="num-unit">Birim Maliyet (₺)</label>
+              <div class="input-pair">
+                <input class="carbon-input" type="number" id="num-unit" min="1" max="1000" step="1" value="30" oninput="syncUnitFromNumber(this.value)">
+                <input class="carbon-range" type="range" id="rng-unit" min="1" max="500" step="1" value="30" oninput="syncUnitFromSlider(this.value)" aria-label="Birim Maliyet kaydırıcı">
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="num-qty">Üretim Adedi</label>
+              <div class="input-pair">
+                <input class="carbon-input" type="number" id="num-qty" min="1" max="200000" step="10" value="1000" oninput="syncQtyFromNumber(this.value)">
+                <input class="carbon-range" type="range" id="rng-qty" min="10" max="100000" step="10" value="1000" oninput="syncQtyFromSlider(this.value)" aria-label="Üretim Adedi kaydırıcı">
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="num-delay">Markete Gecikme D (Hafta, 2W=52)</label>
+              <div class="input-pair">
+                <input class="carbon-input" type="number" id="num-delay" min="0" max="25" step="1" value="4" oninput="syncDelayFromNumber(this.value)">
+                <input class="carbon-range" type="range" id="rng-delay" min="0" max="25" step="1" value="4" oninput="syncDelayFromSlider(this.value)" aria-label="Markete Gecikme kaydırıcı">
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-tile kpi-tile--primary">
+              <span class="mono-label">TOPLAM MALİYET</span>
+              <div class="kpi-value" id="out-total-cost">₺60.000</div>
+              <div class="kpi-sub">NRE + (Birim × Adet)</div>
+            </div>
+            <div class="kpi-tile">
+              <span class="mono-label">ÜRÜN BAŞINA MALİYET</span>
+              <div class="kpi-value" id="out-per-unit">₺60,00</div>
+              <div class="kpi-sub">Toplam Maliyet / Adet</div>
+            </div>
+            <div class="kpi-tile">
+              <span class="mono-label">NRE PAYI / ADET</span>
+              <div class="kpi-value" id="out-nre-share">₺30,00</div>
+              <div class="kpi-sub">Üretim arttıkça sıfıra yaklaşır</div>
+            </div>
+            <div class="kpi-tile">
+              <span class="mono-label">GECİKME CİRO KAYBI</span>
+              <div class="kpi-value" id="out-revenue-loss">%21,9</div>
+              <div class="kpi-sub" id="out-delay-note">2W = 52 hafta, D = 4 hafta</div>
+            </div>
+          </div>
+
+          <div class="card-wrapper">
+            <div class="split-grid">
+              <div class="viz-box">
+                <span class="mono-label">ADET ARTTIKÇA ÜRÜN BAŞINA MALİYET DÜŞÜŞÜ</span>
+                <svg id="svg-cost-curve" viewBox="0 0 420 210" role="img" aria-label="Üretim miktarına göre ürün başına maliyet eğrisi"></svg>
+              </div>
+              <div class="viz-box">
+                <span class="mono-label">MARKET GÖRÜŞÜ ÜÇGENİ (CİRO KAYBI MODELİ)</span>
+                <svg id="svg-market-triangle" viewBox="0 0 420 210" role="img" aria-label="Tam zamanında ve gecikmiş üretim ciro üçgeni"></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="subhead">1.3 Tasarım Koşulları ve 1.4 Sistem Anatomisi</h3>
+        <p class="prose">
+          Bir gömülü sistemin başarısı dört temel tasarım koşulu arasındaki dengeye bağlıdır: <strong>Taşınabilirlik</strong> (küçük fiziksel boyut), <strong>Güç</strong> (düşük enerji tüketimi), <strong>Performans</strong> (son kullanıcının algıladığı çıktı hızı; sadece saat frekansı değil) ve <strong>Maliyet</strong>. Bu koşullar birbiriyle çekişme içindedir. Bunlara ek olarak <strong>Esneklik</strong> (ilk tasarım maliyetini tekrarlamadan güncelleme), <strong>Yönetilebilirlik</strong>, <strong>Doğruluk</strong> ve <strong>Güvenlik</strong> aranır.
+        </p>
+
+        <div class="callout callout--warn">
+          <div class="callout-title">Doğruluk Örneği: 25 Şubat 1991 Patriot Füzesi Hatası</div>
+          Çöl Fırtınası Harekatı sırasında gömülü sisteme sahip bir Patriot füzesi, yazılım kaynaklı bir zamanlama/doğruluk problemi nedeniyle gelen Scud füzesini yakalayıp imha edememiştir. Bu gömülü yazılım hatası 28 askerin ölümüne ve yaklaşık 100 askerin yaralanmasına yol açmıştır.
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Sistem Örneği</th>
+                <th>İşlemci Mimarisi</th>
+                <th>Bellek / Depolama</th>
+                <th>Arabirimler ve Kullanım Amacı</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>VIA P820 Kartı</strong></td>
+                <td>64-bit VIA Nano (1.2 GHz) + VX855 Medya</td>
+                <td>2 GB DDR2 desteği</td>
+                <td>HDMI, VGA, Gigabit Ağ, 4×USB, SATA, IDE; 1080p HD akıllı TV ve medya projeleri</td>
+              </tr>
+              <tr>
+                <td><strong>Tipik Gömülü Sistem (Şekil 1.10)</strong></td>
+                <td>32-bit RISC İşlemci</td>
+                <td>Flash Bellek + SDRAM</td>
+                <td>Gerçek Zaman Saati (RTC), UART (RS-232), Ethernet (LAN), USB, 802.11 Kablosuz Yonga Kümesi</td>
+              </tr>
+              <tr>
+                <td><strong>ALIX Kartı (Şekil 1.2)</strong></td>
+                <td>x86 tabanlı düşük güçlü işlemci</td>
+                <td>Compact Flash (CF)</td>
+                <td>VGA, USB, Ses, Seri, PS/2, mini PCI, LPT, IDE, LAN; yüksek bağlantı gerektiren sistemler (örn. pfSense)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="viz-box">
+          <span class="mono-label">ŞEKİL 1.10 · TİPİK BİR GÖMÜLÜ SİSTEM ANATOMİSİ (KABLOSUZ ERİŞİM NOKTASI ÖRNEĞİ)</span>
+          <svg viewBox="0 0 760 210" role="img" aria-label="Tipik bir gömülü sistemin ana bellek, 32-bit RISC işlemci ve G/Ç kontrolcü blok şeması">
+            <rect x="20" y="20" width="210" height="170" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"/>
+            <text x="35" y="42" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">ANA BELLEK BİRİMİ</text>
+            <rect x="35" y="56" width="180" height="44" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"/>
+            <text x="125" y="83" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600">FLASH Bellek (Bellenim)</text>
+            <rect x="35" y="116" width="180" height="44" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1"/>
+            <text x="125" y="143" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600">SDRAM (Ana Bellek)</text>
+
+            <line x1="230" y1="105" x2="285" y2="105" stroke="var(--primary)" stroke-width="2"/>
+
+            <rect x="285" y="35" width="180" height="140" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+            <text x="375" y="95" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600">32-BIT RISC</text>
+            <text x="375" y="116" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="13">Merkezi İşlemci</text>
+            <text x="375" y="150" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">+ Gerçek Zaman Saati</text>
+
+            <line x1="465" y1="105" x2="520" y2="105" stroke="var(--primary)" stroke-width="2"/>
+
+            <rect x="520" y="20" width="220" height="170" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"/>
+            <text x="535" y="42" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">ÇEVRE &amp; AĞ ARABİRİMLERİ</text>
+            <rect x="535" y="54" width="190" height="34" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1"/>
+            <text x="630" y="75" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="12">UART Kontrolcü (RS-232)</text>
+            <rect x="535" y="98" width="190" height="34" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1"/>
+            <text x="630" y="119" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="12">Ethernet (LAN) &amp; USB</text>
+            <rect x="535" y="142" width="190" height="34" fill="var(--background)" stroke="var(--data-3)" stroke-width="1.5"/>
+            <text x="630" y="163" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="12">802.11 Kablosuz Çip Kümesi</text>
+          </svg>
+        </div>
+
+        <!-- Bölüm 1.6 Soruları -->
+        <div class="qa-block" id="qa-bolum-1">
+          <div class="qa-toolbar">
+            <div>
+              <span class="mono-label">BÖLÜM 1.6 · DEĞERLENDİRME SORULARI VE YANITLARI</span>
+              <h3 class="subhead">Bölüm 1 Soruları (1.1–1.8)</h3>
+            </div>
+            <button type="button" class="btn btn--secondary btn--sm" onclick="toggleAllQa('qa-bolum-1')">Tüm Yanıtları Aç / Kapat</button>
+          </div>
+          <div class="qa-list" id="qa-list-1"></div>
+        </div>
+      </section>
+
+      <!-- ==================== BÖLÜM 2 ==================== -->
+      <section id="bolum-2" class="chapter-section">
+        <div class="chapter-header">
+          <div>
+            <span class="mono-label">BÖLÜM 02 · SERİ KONSOL, ÖNYÜKLEYİCİ VE AĞ İLETİŞİMİ</span>
+            <h2 class="chapter-title">Linux <strong>Geliştirme Ortamı</strong></h2>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm" id="done-btn-2" onclick="toggleChapterDone('bolum-2')">
+            Bölümü Tamamlandı İşaretle
+          </button>
+        </div>
+
+        <p class="prose">
+          Gömülü sistemlerde genellikle klavye, fare veya ekran bulunmaz; bu yüzden tasarım ve hata ayıklama işlemleri güncel bir Linux dağıtımı (Ubuntu, Debian, RedHat, SuSe) çalışan bir <strong>geliştirme sunucusu</strong> üzerinden yürütülür. Geliştirme sunucusu hedef kartla iki yoldan haberleşir: <strong>seri konsol</strong> ve <strong>ağ bağlantısı</strong>.
+        </p>
+
+        <h3 class="subhead">2.1 Seri Konsol, RS-232 / TTL Dönüşümü ve Minicom</h3>
+        <p class="prose">
+          Ağ iletişimi karmaşık TCP/IP yığınları ve çalışan bir işletim sistemi gerektirir; bu nedenle geliştirmenin ilk aşamalarında kullanılamaz. <strong>Seri konsol</strong>, üzerinde henüz işletim sistemi bulunmayan veya yanıt vermeyen bir kartla dahi iletişim kurmanın en temel yoludur. Kişisel bilgisayardaki COM portuna (veya dizüstü bilgisayarlarda <code class="inline-code">pl2303</code> gibi bir <strong>USB-RS232 dönüştürücü</strong> ile <code class="inline-code">/dev/ttyUSB0</code> aygıtına) bağlanır.
+        </p>
+
+        <!-- İnteraktif Lab 2: RS232 vs TTL & Bootloader -->
+        <div class="lab-panel" id="lab-serial">
+          <div class="lab-header">
+            <div>
+              <span class="mono-label">İNTERAKTİF LABORATUVAR 02 · DONANIM HABERLEŞMESİ</span>
+              <h3 class="lab-title">RS-232 / TTL Gerilim Seviyeleri ve Önyükleyici Akışı</h3>
+            </div>
+            <div class="tab-bar" role="tablist">
+              <button type="button" class="tab-btn is-active" data-serial-tab="ttl" onclick="setSerialTab('ttl', this)">TTL Sinyali (0–5V)</button>
+              <button type="button" class="tab-btn" data-serial-tab="rs232" onclick="setSerialTab('rs232', this)">RS-232 Sinyali (±13V)</button>
+              <button type="button" class="tab-btn" data-serial-tab="boot" onclick="setSerialTab('boot', this)">CFE + TFTP Ağ Yükleme</button>
+            </div>
+          </div>
+
+          <div class="viz-box" id="serial-viz-container"></div>
+
+          <div class="controls-grid">
+            <div class="info-card">
+              <span class="mono-label">ADIM 1 · PORT TESPİTİ</span>
+              <pre class="code-block">dmesg | grep tty
+# pl2303 converter now attached to ttyUSB0</pre>
+            </div>
+            <div class="info-card">
+              <span class="mono-label">ADIM 2 · MİNİCOM AYARLARI</span>
+              <pre class="code-block">sudo minicom -s
+# Serial Device: /dev/ttyUSB0
+# Bps/Par/Bits : 115200 8N1
+# Hardware Flow Control: Yes | Software: No</pre>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="subhead">2.2 Önyükleyici (Bootloader), TFTP ve JTAG Kurtarma</h3>
+        <p class="prose">
+          x86 anakartlardaki <strong>BIOS</strong>’un gömülü sistemlerdeki karşılığı <strong>önyükleyici (bootloader)</strong> yazılımıdır (örnekler: <em>U-Boot</em>, <em>RedBoot</em>, <em>Umon</em>, <em>CFE</em>). Kart enerjilendiğinde işlemci kontrolünü ilk o alır. Başlıca görevleri: temel donanım kontrollerini yapmak, sistem belleğini başlangıç konumuna getirmek, kesme devreleri ve yan donanım kaynaklarını tahsis etmek, sıkıştırılmış işletim sistemi kalıbını bulup açmak ve çekirdeği belleğe yüklemektir.
+        </p>
+
+        <div class="card-grid">
+          <div class="info-card">
+            <span class="mono-label">TFTP SUNUCU KURULUMU</span>
+            <pre class="code-block">sudo apt-get install xinetd tftpd tftp
+# /etc/xinetd.d/tftp:
+# protocol = udp, port = 69
+# server_args = /tftpboot</pre>
+          </div>
+          <div class="info-card">
+            <span class="mono-label">CFE İLE FLASH’A YAZMA</span>
+            <pre class="code-block">CFE&gt; e a          # Bootrom hariç flash'ı sil
+CFE&gt; f firm.bin   # 192.168.1.2'den çek ve yaz</pre>
+          </div>
+          <div class="info-card">
+            <span class="mono-label">AĞ ÜZERİNDEN ÇALIŞTIRMA</span>
+            <pre class="code-block">CFE&gt; c
+# Run from flash/host (f/h): h
+# Flash ömrünü korur, debug hızlanır</pre>
+          </div>
+        </div>
+
+        <div class="callout callout--warn">
+          <div class="callout-title">Kritik Uyarı: Önyükleyicinin Silinmesi ve JTAG</div>
+          Flash bellekteki önyükleyici yazılımı yanlışlıkla silinir veya bozulursa gömülü sisteme seri konsol üzerinden erişilemez. Bu durumda önyükleyici <strong>JTAG</strong> adı verilen özel donanım hata ayıklama birimi ile yeniden yüklenir. JTAG ile de kurtarılamayan durumlarda flash yongası karttan sökülerek profesyonel flash programlayıcılar ile programlanmalıdır.
+        </div>
+
+        <!-- Bölüm 2.4 Soruları -->
+        <div class="qa-block" id="qa-bolum-2">
+          <div class="qa-toolbar">
+            <div>
+              <span class="mono-label">BÖLÜM 2.4 · DEĞERLENDİRME SORULARI VE YANITLARI</span>
+              <h3 class="subhead">Bölüm 2 Soruları (2.1–2.12)</h3>
+            </div>
+            <button type="button" class="btn btn--secondary btn--sm" onclick="toggleAllQa('qa-bolum-2')">Tüm Yanıtları Aç / Kapat</button>
+          </div>
+          <div class="qa-list" id="qa-list-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== BÖLÜM 3 ==================== -->
+      <section id="bolum-3" class="chapter-section">
+        <div class="chapter-header">
+          <div>
+            <span class="mono-label">BÖLÜM 03 · GÖMÜLÜ LİNUX, KALIP YAPISI, BUILDROOT VE QEMU</span>
+            <h2 class="chapter-title">Gömülü Sistem ve <strong>İşletim Sistemi</strong></h2>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm" id="done-btn-3" onclick="toggleChapterDone('bolum-3')">
+            Bölümü Tamamlandı İşaretle
+          </button>
+        </div>
+
+        <p class="prose">
+          Çok görevlilik, bellek yönetimi, işlemler arası iletişim ve zamanlayıcı ihtiyaçları arttıkça dışa kapalı yazılımlar yerini işletim sistemlerine bırakmıştır. Piyasada <em>VxWorks, QNX Neutrino RTOS, eCos, LynxOS, Windows CE, Nucleus, ChorusOS, Montavista</em> gibi ticari çözümler bulunmasına karşın gömülü sistemlerde Linux beş temel nedenle öne çıkar:
+        </p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Değerlendirme Boyutu</th>
+                <th>Gömülü Linux’un Sağladığı Avantaj</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Üretici Bağımsızlığı</strong></td>
+                <td>Tescilli sistemlerde tek firmaya bağımlılık oluşur; Linux dağıtımları ortak çekirdek ve araçları paylaşır, sağlayıcı kolayca değiştirilebilir.</td>
+              </tr>
+              <tr>
+                <td><strong>Satışa Hazır Geliş Zamanı</strong></td>
+                <td>TCP/IP, sürücüler ve araçlar hazırdır; geliştirici zamanını sürücü yerine doğrudan uygulamaya ayırır ve pazara zamanında çıkar.</td>
+              </tr>
+              <tr>
+                <td><strong>Farklı Donanım Desteği</strong></td>
+                <td>ARM, MIPS, PowerPC, x86 gibi pek çok işlemci mimarisini ve yeni G/Ç birimlerini destekleyerek donanım esnekliği sunar.</td>
+              </tr>
+              <tr>
+                <td><strong>Düşük Maliyet</strong></td>
+                <td>Lisans ücreti yoktur; derleyici, kütüphane ve profil araçları ücretsizdir. UNIX programlama modeli mühendislerce bilinir.</td>
+              </tr>
+              <tr>
+                <td><strong>Açık Kaynak Kodlu Olması</strong></td>
+                <td>Linus Torvalds’ın başlattığı açık kaynak modeli sayesinde dünya çapında incelenir, kararlıdır ve sistemin içi tamamen görülebilir.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- İnteraktif Lab 3: Kalıp Yapısı ve Buildroot -->
+        <div class="lab-panel" id="lab-image">
+          <div class="lab-header">
+            <div>
+              <span class="mono-label">İNTERAKTİF LABORATUVAR 03 · KALIP ANATOMİSİ (ŞEKİL 3.2)</span>
+              <h3 class="lab-title">Gömülü Sistem Kalıp Katmanlarını İnceleyin</h3>
+            </div>
+            <span class="tag">BİR KATMANA TIKLAYIN</span>
+          </div>
+
+          <div class="btn-row" id="layer-buttons">
+            <button type="button" class="btn btn--primary btn--sm" onclick="selectImageLayer(0, this)">1. Önyükleyici</button>
+            <button type="button" class="btn btn--secondary btn--sm" onclick="selectImageLayer(1, this)">2. Çekirdek (Kernel)</button>
+            <button type="button" class="btn btn--secondary btn--sm" onclick="selectImageLayer(2, this)">3. Dosya Sistemi</button>
+            <button type="button" class="btn btn--secondary btn--sm" onclick="selectImageLayer(3, this)">4. Çekirdek Modülleri</button>
+            <button type="button" class="btn btn--secondary btn--sm" onclick="selectImageLayer(4, this)">5. Kütüphaneler</button>
+            <button type="button" class="btn btn--secondary btn--sm" onclick="selectImageLayer(5, this)">6. Uygulamalar</button>
+          </div>
+
+          <div class="layer" id="image-layer-detail">
+            <span class="mono-label" id="layer-detail-code">KATMAN 01 / 06</span>
+            <h4 class="minihead" id="layer-detail-title">Önyükleyici (Bootloader — GRUB / U-Boot / CFE)</h4>
+            <p class="prose" id="layer-detail-desc">Belleği ve temel donanımı başlatır, ardından çekirdek kalıbını belleğe yükler. Manuel x86 kalıbında MBR bölümüne GRUB (stage1, e2fs_stage1_5, stage2) olarak kurulur.</p>
+            <pre class="code-block" id="layer-detail-cmd">grub&gt; device (hd0) gomsis.img
+grub&gt; root (hd0,0)
+grub&gt; setup (hd0)</pre>
+          </div>
+        </div>
+
+        <h3 class="subhead">3.2 Manuel Kalıp Oluşturma, 3.3 Buildroot ve 3.4 QEMU</h3>
+        <p class="prose">
+          Manuel x86 kalıp oluşturmada <code class="inline-code">dd</code> ile 300 MB boş dosya oluşturulur, <code class="inline-code">losetup</code> ve <code class="inline-code">fdisk</code> ile açılabilir birincil bölüm tanımlanır. İlk iz (track) 63 sektör × 512 bayt = <strong>32256 bayt</strong> olduğundan bölüm tablosunu bozmamak için <code class="inline-code">losetup -o 32256 /dev/loop0 gomsis.img</code> ofsetiyle bağlanıp <code class="inline-code">mkfs.ext3</code> ile biçimlendirilir. Dizin hiyerarşisi (<code class="inline-code">/dev/console</code>, <code class="inline-code">/dev/null</code>, <code class="inline-code">/bin</code>, <code class="inline-code">/etc</code>, <code class="inline-code">/proc</code>, <code class="inline-code">/sys</code>) kurulur; <code class="inline-code">dpkg -x</code> ile çekirdek, <code class="inline-code">libc6</code>, <code class="inline-code">bash</code> ve gömülü sistemlerde temel komutları tek küçük pakette toplayan <strong>Busybox</strong> açılır.
+        </p>
+
+        <div class="card-grid">
+          <div class="info-card">
+            <span class="mono-label">BUILDROOT OTOMASYONU</span>
+            <div class="info-card-title">Çapraz Derleme ve Kök Dosya Sistemi</div>
+            <p class="prose"><em>Scratchbox, ELDK, Crosstool</em> benzeri araçlardandır. <code class="inline-code">make menuconfig</code> ile hedef mimari (ARM, MIPS, i386), <strong>ABI</strong> (ARM için <strong>EABI</strong> / OABI), araç zinciri (uClibc, gcc, binutils), paketler ve hedef dosya sistemi (<code class="inline-code">ext2</code>, <code class="inline-code">jffs2</code>, <code class="inline-code">ubifs</code>, <code class="inline-code">squashfs</code>, <code class="inline-code">romfs</code>) seçilip <code class="inline-code">make</code> ile <code class="inline-code">output/images/</code> altında kalıplar üretilir.</p>
+          </div>
+          <div class="info-card">
+            <span class="mono-label">QEMU EMÜLATÖRÜ</span>
+            <div class="info-card-title">Gerçek Kart Olmadan Test</div>
+            <p class="prose"><code class="inline-code">make qemu_arm_versatile_defconfig</code> sonrası derlenen <code class="inline-code">zImage</code> ve <code class="inline-code">rootfs.ext2</code> kalıpları SCSI sürücüsü olarak tanıtılıp çalıştırılır:</p>
+            <pre class="code-block">qemu-system-arm -M versatilepb -m 256M \
+ -kernel zImage -hda rootfs.ext2 \
+ -append "root=/dev/sda"</pre>
+          </div>
+        </div>
+
+        <div class="callout">
+          <div class="callout-title">Buildroot’a Özel Paket Ekleme (3 Dosya Kuralı)</div>
+          Yeni bir paket (<code class="inline-code">foo</code>) eklemek için: (1) <code class="inline-code">package/foo/Config.in</code> içinde <code class="inline-code">config BR2_PACKAGE_FOO</code> ve bağımlılıkları (<code class="inline-code">select BR2_PACKAGE_LIBBAR</code>) tanımlanır; (2) <code class="inline-code">package/foo/foo.mk</code> içinde sürüm, indirme adresi ve derleme kuralları yazılır; (3) Ana <code class="inline-code">package/Config.in</code> dosyasına <code class="inline-code">source "package/foo/Config.in"</code> satırı eklenir.
+        </div>
+
+        <!-- Bölüm 3.7 Soruları -->
+        <div class="qa-block" id="qa-bolum-3">
+          <div class="qa-toolbar">
+            <div>
+              <span class="mono-label">BÖLÜM 3.7 · DEĞERLENDİRME SORULARI VE YANITLARI</span>
+              <h3 class="subhead">Bölüm 3 Soruları (3.1–3.10)</h3>
+            </div>
+            <button type="button" class="btn btn--secondary btn--sm" onclick="toggleAllQa('qa-bolum-3')">Tüm Yanıtları Aç / Kapat</button>
+          </div>
+          <div class="qa-list" id="qa-list-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== BÖLÜM 4 ==================== -->
+      <section id="bolum-4" class="chapter-section">
+        <div class="chapter-header">
+          <div>
+            <span class="mono-label">BÖLÜM 04 · ÇAPRAZ DERLEME, DURUM MAKİNESİ VE DİRECTFB</span>
+            <h2 class="chapter-title">Uygulama <strong>Geliştirme</strong></h2>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm" id="done-btn-4" onclick="toggleChapterDone('bolum-4')">
+            Bölümü Tamamlandı İşaretle
+          </button>
+        </div>
+
+        <p class="prose">
+          Gömülü Linux’ta sistem yazılımları için varsayılan dil <strong>C</strong>’dir; daha büyük uygulamalarda <strong>C++</strong>, hızlı web arayüzlerinde ise yorumlayıcı ve yüksek bellek gerektiren betik dilleri kullanılır. Grafik uygulamaları için <strong>Qt, GTK</strong> veya <strong>DirectFB</strong> tercih edilir. Gömülü kartın depolama/RAM kapasitesi kısıtlı, işlemcisi yavaş ve üzerinde derleme araçları bulunmadığı için, x86 geliştirme sunucusunda hedef mimari (ARM vb.) adına kod üreten <strong>çapraz derleme araç zinciri (cross-compilation toolchain)</strong> kullanılır.
+        </p>
+
+        <h3 class="subhead">4.1 Çapraz Derleme Araç Zincirinin 4 Temel Bileşeni</h3>
+        <div class="card-grid">
+          <div class="info-card">
+            <span class="mono-label">01 · BİNUTİLS</span>
+            <div class="info-card-title">İkili Dosya Araç Kümesi</div>
+            <p class="prose"><code class="inline-code">as</code> (assembler), bağlayıcı (linker; kitapta <em>ld/ls</em>), <code class="inline-code">ar</code>/<code class="inline-code">ranlib</code> (<code class="inline-code">.a</code> arşivleri), <code class="inline-code">objdump</code>, <code class="inline-code">readelf</code>, <code class="inline-code">size</code>, <code class="inline-code">nm</code>, <code class="inline-code">strings</code> ve gereksiz sembolleri atarak boyutu küçülten <code class="inline-code">strip</code>.</p>
+          </div>
+          <div class="info-card">
+            <span class="mono-label">02 · ÇEKİRDEK BAŞLIKLARI</span>
+            <div class="info-card-title">Sistem Çağrı Arayüzü</div>
+            <p class="prose">C kütüphanesinin ve programların çekirdekle iletişim kurabilmesi için gereken sistem çağrı numaralarını, sabitleri ve veri yapılarını tanımlar.</p>
+          </div>
+          <div class="info-card">
+            <span class="mono-label">03 · GCC DERLEYİCİSİ</span>
+            <div class="info-card-title">GNU Compiler Collection</div>
+            <p class="prose">C, C++, Ada, Fortran, Java gibi dilleri ARM, AVR, MIPS, PowerPC, i386, x86_64 gibi onlarca işlemci ailesi için derler (<code class="inline-code">arm-linux-gcc</code>, <code class="inline-code">arm-linux-g++</code>).</p>
+          </div>
+          <div class="info-card">
+            <span class="mono-label">04 · C KÜTÜPHANESİ</span>
+            <div class="info-card-title">Uygulama–Çekirdek Köprüsü</div>
+            <p class="prose"><em>glibc, uClibc, eglibc, dietlibc, newlib</em> seçenekleri arasından araç zinciri kurulurken seçilir; standart C fonksiyonlarını çekirdek çağrılarına bağlar.</p>
+          </div>
+        </div>
+
+        <h3 class="subhead">4.2 Programlama Modelleri ve Durum Makinesi (State Machine)</h3>
+        <p class="prose">
+          Yazılım davranışını tanımlamak için beş temel model kullanılır: <em>Sıralı Program Modeli</em>, <em>İletişimli İşlem Modeli</em>, <strong>Durum Makinesi Modeli</strong>, <em>Veri Akışı Modeli</em> ve <em>Nesneye Yönelik Model</em>. Kontrol ağırlıklı gömülü sistemlerde tasarım hatalarını (örneğin bir otomatın para atılmadan ürün vermesini) önlemek için tüm durumları ve geçiş olaylarını açıkça gösteren <strong>Durum Makinesi Modeli</strong> tercih edilir.
+        </p>
+
+        <!-- İnteraktif Lab 4: Durum Makinesi ve Derleme Komutları -->
+        <div class="lab-panel" id="lab-fsm">
+          <div class="lab-header">
+            <div>
+              <span class="mono-label">İNTERAKTİF LABORATUVAR 04 · ŞEKİL 4.6 DURUM MAKİNESİ MODELİ</span>
+              <h3 class="lab-title">Park Bileti Otomatı Durum Makinesi Simülatörü</h3>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn--secondary btn--sm" onclick="stepFsm('coin')">Bozuk Para At (+1₺)</button>
+              <button type="button" class="btn btn--primary btn--sm" onclick="stepFsm('print')">Bilet Bas</button>
+              <button type="button" class="btn btn--secondary btn--sm" onclick="stepFsm('cancel')">İptal / Para İade</button>
+            </div>
+          </div>
+
+          <div class="viz-box">
+            <svg id="svg-fsm" viewBox="0 0 740 160" role="img" aria-label="Park bileti otomatı durum makinesi diyagramı"></svg>
+          </div>
+          <div class="callout" id="fsm-status-box">
+            <div class="callout-title">MEVCUT DURUM: BEKLEME (BAKIYE: 0 ₺)</div>
+            Otomat başlangıç durumunda bekliyor. Geçerli geçiş: Bozuk para atıldığında "Bakiye Hazır" durumuna geçer; para olmadan "Bilet Bas" isteği güvenlik gereği engellenir.
+          </div>
+        </div>
+
+        <h3 class="subhead">4.3 Merhaba Dünya, 4.4 DirectFB ve Kalıba Aktarma</h3>
+        <div class="card-grid">
+          <div class="info-card">
+            <span class="mono-label">PATH VE C DERLEME (ARM)</span>
+            <pre class="code-block">export PATH=$PATH:~/buildroot-2011.02/output/host/usr/bin
+arm-linux-gcc -o merhaba merhaba.c
+file merhaba
+# ELF 32-bit LSB executable, ARM, dynamically linked</pre>
+          </div>
+          <div class="info-card">
+            <span class="mono-label">C++ VE DİRECTFB KÜTÜPHANESİ</span>
+            <pre class="code-block">arm-linux-g++ directfb.cpp -o directfb -ldirectfb \
+ -I../host/usr/arm-unknown-linux-uclibcgnueabi/sysroot/usr/include/directfb</pre>
+          </div>
+        </div>
+        <p class="prose">
+          Derlenen çalıştırılabilir dosya, <code class="inline-code">losetup /dev/loop0 rootfs.ext2</code> ve <code class="inline-code">mount -t ext2 /dev/loop0 mount</code> ile bağlanan kök dosya sistemine kopyalanır (<code class="inline-code">cp</code>, <code class="inline-code">sync</code>, <code class="inline-code">umount</code>, <code class="inline-code">losetup -d</code>) ve QEMU üzerinden <code class="inline-code">./merhaba</code> veya <code class="inline-code">./directfb</code> komutuyla test edilir.
+        </p>
+
+        <!-- Bölüm 4.6 Soruları -->
+        <div class="qa-block" id="qa-bolum-4">
+          <div class="qa-toolbar">
+            <div>
+              <span class="mono-label">BÖLÜM 4.6 · DEĞERLENDİRME SORULARI VE YANITLARI</span>
+              <h3 class="subhead">Bölüm 4 Soruları (4.1–4.9)</h3>
+            </div>
+            <button type="button" class="btn btn--secondary btn--sm" onclick="toggleAllQa('qa-bolum-4')">Tüm Yanıtları Aç / Kapat</button>
+          </div>
+          <div class="qa-list" id="qa-list-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== BÖLÜM 5 ==================== -->
+      <section id="bolum-5" class="chapter-section">
+        <div class="chapter-header">
+          <div>
+            <span class="mono-label">BÖLÜM 05 · GERÇEK DONANIM ÜZERİNDE UÇTAN UCA TASARIM</span>
+            <h2 class="chapter-title">Örnek Uygulama — <strong>Ev Otomasyonu</strong></h2>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm" id="done-btn-5" onclick="toggleChapterDone('bolum-5')">
+            Bölümü Tamamlandı İşaretle
+          </button>
+        </div>
+
+        <p class="prose">
+          Bu bölümde evdeki elektrikli cihazların İnternet üzerinden web konsolu ile yönetildiği, düşük enerji tüketimli ve uygun maliyetli gerçek bir gömülü sistem sıfırdan kurulur.
+        </p>
+
+        <h3 class="subhead">5.1–5.6 Donanım Mimarisi</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Bileşen</th>
+                <th>Teknik Özellik ve Sistemdeki Görevi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>VIA EPIA ITX Kart</strong></td>
+                <td>x86 mimarili, aktif fan gerektirmeyen pasif soğutmalı düşük güçlü <strong>VIA C3</strong> işlemcili ana kart (dahili LAN, ses, seri, VGA).</td>
+              </tr>
+              <tr>
+                <td><strong>PICO ITX Güç Kaynağı</strong></td>
+                <td>Tek bir 12V DC girişten kartın gereksindiği +3V, +5V, +12V, 5V_SB gerilimlerini üreten soğutucusuz kompakt güç modülü.</td>
+              </tr>
+              <tr>
+                <td><strong>CF-IDE Dönüştürücü &amp; 1 GB CF</strong></td>
+                <td>Mekanik sabit disk yerine düşük güç tüketen ve darbelere dayanıklı Compact Flash (CF) kartı IDE yuvasına bağlar.</td>
+              </tr>
+              <tr>
+                <td><strong>ADSL Modem (NAPT)</strong></td>
+                <td>Dış dünyadaki sabit IP’nin (<code class="inline-code">78.181.36.188</code>) <strong>80 numaralı TCP portuna</strong> gelen istekleri gömülü sistemin iç IP’sine (<code class="inline-code">192.168.1.100:80</code>) yönlendirir.</td>
+              </tr>
+              <tr>
+                <td><strong>Delab Multi-Das Kartı</strong></td>
+                <td>USB-RS232 dönüştürücü yongası üzerinden (<code class="inline-code">/dev/ttyUSB1</code>) bağlanan, 10 çıkış rölesi ve 10 sensör girişine sahip kontrol kartı.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead">5.7 Yazılım, Çekirdek, Syslinux ve BusyBox httpd</h3>
+        <ol class="fact-list">
+          <li><strong>1. Temiz Yapılandırma:</strong> <code class="inline-code">make distclean</code> ile eski derleme temizlenir, x86 kart için <code class="inline-code">make qemu_x86_defconfig</code> yüklenir ve bir kez <code class="inline-code">make</code> çalıştırılarak çekirdek ile Busybox kaynakları indirilir.</li>
+          <li><strong>2. Çekirdek Özelleştirme (<code class="inline-code">make linux-menuconfig</code>):</strong> Gerçek donanım için PATA/SATA IDE denetleyicileri, Ethernet sürücüleri, USB yığını, Delab kartındaki <strong>USB-RS232 dönüştürücü</strong> sürücüleri (FTDI, PL2303, CP210x vb.), seri port ve <code class="inline-code">ext2/ext3</code> dosya sistemi destekleri seçilip <code class="inline-code">gomsis-kernel.config</code> olarak kaydedilir.</li>
+          <li><strong>3. BusyBox Özelleştirme (<code class="inline-code">make busybox-menuconfig</code>):</strong> Networking Utilities altından <strong>httpd</strong> web sunucusu ve CGI desteği etkinleştirilip <code class="inline-code">gomsis-busybox.config</code> kaydedilir. Eski çıktılar <code class="inline-code">rm -rf output/</code> ile silinir (<em>make distclean yapılmaz ki yapılandırmalar silinmesin</em>) ve yeniden <code class="inline-code">make</code> çalıştırılır.</li>
+          <li><strong>4. Syslinux / Extlinux Kurulumu:</strong> CF karta 440 baytlık MBR (<code class="inline-code">dd if=mbr.bin of=/dev/sdb</code>) ve <code class="inline-code">extlinux --install /mnt/gomsis</code> kurulur. <code class="inline-code">bzImage</code> kopyalanır, <code class="inline-code">/mnt/gomsis/extlinux.conf</code> içinde <code class="inline-code">KERNEL bzImage</code> ve <code class="inline-code">APPEND rw root=/dev/hda0</code> yazılır; <code class="inline-code">rootfs.tar</code> CF karta açılır.</li>
+          <li><strong>5. Ağ ve Web Sunucu Ayarları:</strong> <code class="inline-code">/etc/network/interfaces</code> içine statik <code class="inline-code">192.168.1.100</code> yazılır. <code class="inline-code">/etc/httpd.conf</code> içinde <code class="inline-code">A:*</code> ve <code class="inline-code">/cgi-bin:admin:password</code> tanımlanır. <code class="inline-code">/etc/init.d</code> başlangıç betiği ile <code class="inline-code">httpd -c /etc/httpd.conf -p 80 -h /usr/www</code> açılışta otomatik başlatılır.</li>
+        </ol>
+
+        <!-- İnteraktif Lab 5: Delab Protokol Simülatörü -->
+        <div class="lab-panel" id="lab-delab">
+          <div class="lab-header">
+            <div>
+              <span class="mono-label">İNTERAKTİF LABORATUVAR 05 · ŞEKİL 5.61 DELAB HABERLEŞME PROTOKOLÜ</span>
+              <h3 class="lab-title">Delab 10 Kanal USB I/O Çerçeve Üreticisi &amp; CGI Yönlendirici</h3>
+            </div>
+            <span class="tag tag--green">38400 BAUD · 8, N, 1</span>
+          </div>
+
+          <div class="controls-grid">
+            <div class="field-group">
+              <label class="field-label" for="delab-port">Port Numarası (1–10)</label>
+              <select class="carbon-select" id="delab-port" onchange="updateDelabFrame()">
+                <option value="1">Port 1 — Klima</option>
+                <option value="2">Port 2 — Salon Aydınlatma</option>
+                <option value="3">Port 3 — Kombi</option>
+                <option value="4">Port 4 — Bahçe Sulama</option>
+                <option value="5">Port 5 — Garaj Kapısı</option>
+                <option value="6">Port 6 — Alarm Sireni</option>
+                <option value="7">Port 7 — Panjur Motoru</option>
+                <option value="8">Port 8 — Mutfak Prizi</option>
+                <option value="9">Port 9 — Yedek Röle 9</option>
+                <option value="10">Port 10 — Yedek Röle 10</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="delab-state">Durum Kodu (0 / 1)</label>
+              <select class="carbon-select" id="delab-state" onchange="updateDelabFrame()">
+                <option value="1">1 — Açık (Cihazı Çalıştır)</option>
+                <option value="0">0 — Kapalı (Cihazı Durdur)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="viz-box">
+            <span class="mono-label">GÖNDERİLEN SERİ ÇERÇEVE (/dev/ttyUSB1) VE CİHAZ CEVABI</span>
+            <div id="delab-frame-svg"></div>
+          </div>
+
+          <pre class="code-block" id="delab-cgi-preview"></pre>
+        </div>
+
+        <!-- Bölüm 5.9 Soruları -->
+        <div class="qa-block" id="qa-bolum-5">
+          <div class="qa-toolbar">
+            <div>
+              <span class="mono-label">BÖLÜM 5.9 · DEĞERLENDİRME SORULARI VE YANITLARI</span>
+              <h3 class="subhead">Bölüm 5 Soruları (5.1–5.11)</h3>
+            </div>
+            <button type="button" class="btn btn--secondary btn--sm" onclick="toggleAllQa('qa-bolum-5')">Tüm Yanıtları Aç / Kapat</button>
+          </div>
+          <div class="qa-list" id="qa-list-5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== BÖLÜM 6 ==================== -->
+      <section id="bolum-6" class="chapter-section">
+        <div class="chapter-header">
+          <div>
+            <span class="mono-label">BÖLÜM 06 · HAZIR GÖMÜLÜ SİSTEM DAĞITIMLARI</span>
+            <h2 class="chapter-title">Örnek Dağıtımlar: <strong>pfSense ve Android</strong></h2>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm" id="done-btn-6" onclick="toggleChapterDone('bolum-6')">
+            Bölümü Tamamlandı İşaretle
+          </button>
+        </div>
+
+        <p class="prose">
+          Sıfırdan sistem derlemeye ek olarak hazır sunulan, özelleştirilebilir ücretsiz dağıtımları incelemek farklı tasarım yaklaşımları kazandırır. Kitap bu kapsamda ağ güvenliği için <strong>pfSense</strong> ve mobil cihazlar için <strong>Android</strong> dağıtımlarını ele alır.
+        </p>
+
+        <h3 class="subhead">6.1 pfSense (FreeBSD Temelli Güvenlik Duvarı ve Yönlendirici)</h3>
+        <p class="prose">
+          <strong>pfSense</strong>, x86 mimarili gömülü kartlarda (sıklıkla Bölüm 1’deki <strong>ALIX kartı</strong> ve Compact Flash bellek üzerinde) kullanılan, yeniden derleme gerektirmeden kalıbı doğrudan CF karta yüklenebilen <strong>FreeBSD</strong> tabanlı ağ yönlendiricisi ve güvenlik duvarı çözümüdür. Başlangıç ağ atamaları konsoldan yapılır, ardından tüm yönetim WebConfigurator arayüzüne (<code class="inline-code">admin</code> / <code class="inline-code">pfsense</code>) taşınır.
+        </p>
+
+        <div class="viz-box">
+          <span class="mono-label">ŞEKİL 6.9 · ÖRNEK PFSENSE ÇOKLU AĞ SENARYOSU</span>
+          <svg viewBox="0 0 760 220" role="img" aria-label="pfSense WAN ath0, LAN msk0 ve OPT1 GomSis kablosuz ağ topolojisi">
+            <rect x="20" y="30" width="200" height="160" fill="var(--surface-container)" stroke="var(--data-2)" stroke-width="1.5"/>
+            <text x="35" y="55" fill="var(--data-2)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">WAN (ath0) · İSTEMCİ</text>
+            <text x="35" y="80" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600">SSID: wideareanetwork</text>
+            <text x="35" y="102" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">Şifreleme: WPA2</text>
+            <text x="35" y="122" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">Parola: widesecurity</text>
+            <text x="35" y="142" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">IP: 192.168.1.1 (DHCP)</text>
+
+            <line x1="220" y1="110" x2="280" y2="110" stroke="var(--primary)" stroke-width="2"/>
+
+            <rect x="280" y="40" width="190" height="140" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+            <text x="375" y="95" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="16" font-weight="600">pfSense (ALIX)</text>
+            <text x="375" y="118" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11">FreeBSD/i386 · NAT/FW</text>
+            <text x="375" y="142" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">First-Match Kural Motoru</text>
+
+            <line x1="470" y1="75" x2="530" y2="65" stroke="var(--primary)" stroke-width="2"/>
+            <line x1="470" y1="145" x2="530" y2="155" stroke="var(--tertiary)" stroke-width="2"/>
+
+            <rect x="530" y="18" width="210" height="84" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
+            <text x="545" y="40" fill="var(--primary)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">LAN (msk0 · KABLOLU)</text>
+            <text x="545" y="62" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="12">IP: 10.0.0.1 / 24</text>
+            <text x="545" y="82" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">DHCP: 10.0.0.2–10.0.0.254</text>
+
+            <rect x="530" y="118" width="210" height="88" fill="var(--surface-container)" stroke="var(--tertiary)" stroke-width="1.5"/>
+            <text x="545" y="140" fill="var(--tertiary)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">OPT1 (ath1 · ACCESS POINT)</text>
+            <text x="545" y="160" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600">SSID: GomSis (WPA/WPA2)</text>
+            <text x="545" y="180" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">IP: 10.0.1.1 · DHCP + FW Kuralı</text>
+          </svg>
+        </div>
+
+        <ul class="fact-list">
+          <li><strong>Konsol Kurulumu (Seçenek 1 ve 2):</strong> Açılışta VLAN sorulur, ardından <code class="inline-code">WAN -&gt; ath0</code>, <code class="inline-code">LAN -&gt; msk0</code> atanır. WAN ve LAN IP’leri çakışırsa (ikisi de <code class="inline-code">192.168.1.x</code> ise) seçenek 2 ile LAN’a <code class="inline-code">10.0.0.1 / 24</code> verilip DHCP aralığı <code class="inline-code">10.0.0.2–10.0.0.254</code> yapılır.</li>
+          <li><strong>OPT1 ve Güvenlik Duvarı Kuralı:</strong> <code class="inline-code">Interfaces -&gt; (assign)</code> ile eklenen <code class="inline-code">OPT1</code> etkinleştirilir, statik IP (<code class="inline-code">10.0.1.1</code>) ve Access Point modu (<code class="inline-code">SSID: GomSis</code>, şifre <code class="inline-code">gomsissecure</code>) ayarlanır, DHCP açılır. Varsayılan olarak yalnız LAN’a İnternet çıkış izni vardır; <strong>Firewall &gt; Rules</strong> (<em>first-match</em> esasına göre işler, açıkça izin verilmeyen her şeyi engeller) altından OPT1 trafiğine geçiş kuralı eklenip <em>Apply Changes</em> (ve gerekirse <em>Diagnostics &gt; Reboot</em>) uygulanır.</li>
+        </ul>
+
+        <h3 class="subhead">6.2 Android ve Sanal Cihaz (AVD) Yapılandırması</h3>
+        <p class="prose">
+          <strong>Android</strong>, Google tarafından geliştirilen açık kaynaklı bir mobil gömülü sistem dağıtımıdır. Geliştirici, Android SDK paketlerini kurduktan sonra fiziksel cihaz olmadan uygulamalarını test edebilmek için <strong>AVD (Android Virtual Device)</strong> adı verilen bir öykünücü/sanal cihaz tanımlar. Kitaptaki örnek <code class="inline-code">Gomsis</code> AVD profili şu parametrelerle oluşturulmuştur:
+        </p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>AVD Özelliği</th>
+                <th>Kitaptaki Yapılandırma Değeri</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Name / Target</strong></td><td><code class="inline-code">Gomsis</code> — Android 3.0 (API Level 11)</td></tr>
+              <tr><td><strong>SD Card / Snapshot</strong></td><td>4000 MiB · Snapshot: Enabled · Skin: Default (WXGA)</td></tr>
+              <tr><td><strong>Donanım Parametreleri</strong></td><td>LCD Density: 160 · Keyboard lid: no · Max VM App: 48 · Device RAM: 256 MB</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== BÖLÜM 7: KARMA SINAV TESTİ ==================== -->
+      <section id="bolum-7" class="chapter-section">
+        <div class="chapter-header">
+          <div>
+            <span class="mono-label">BÖLÜM 07 · BÖLÜM 1–6 PEKİŞTİRME DENEMESİ</span>
+            <h2 class="chapter-title">Sınava Hazırlık <strong>Karma Testi</strong></h2>
+          </div>
+          <div class="btn-row">
+            <span class="tag" id="quiz-score-tag">Skor: 0 / 12</span>
+            <button type="button" class="btn btn--primary btn--sm" id="check-quiz-btn" onclick="gradeAllQuiz()">Yanıtları Değerlendir</button>
+          </div>
+        </div>
+        <p class="prose">
+          Tüm bölümlerin kritik sınav ayrımlarını (maliyet formülleri, RS-232/TTL, flash ofseti, çapraz derleme, Delab protokolü ve pfSense kuralları) ölçen 12 soruyu yanıtlayıp anında gerekçeli geri bildirim alın.
+        </p>
+
+        <div id="quiz-container" style="display: flex; flex-direction: column; gap: var(--space-md);"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <strong>Kaynak Notu:</strong> Bu çalışma sitesindeki tüm teknik terimler, komut dizileri, maliyet tabloları, protokol çerçeveleri ve bölüm sonu soruları <em>Gömülü Sistem Tasarımı</em> ders kitabının (Papatya Yayıncılık Eğitim) 1–6. bölümlerindeki içerik esas alınarak sınava hazırlık amacıyla derlenmiştir.
+  </footer>
+
+  <api-shim></api-shim>
+  <script>
+    /* ==================== VERİ BANKASI (BACKTICK LITERALS) ==================== */
+    const QA_DATA = {
+      1: [
+        {
+          id: `q1_1`,
+          num: `1.1`,
+          q: `Gömülü sistemin tanımını yapın, gömülü sistem ile adanmış sistem arasındaki farkı anlatınız.`,
+          a: `<p><strong>Gömülü sistem</strong>, belirli bir problemin çözümüne yönelik özel olarak tasarlanan ve programlanan, işlemci ve çevre birimlerinden oluşan elektronik bir sayısal sistemdir. Temel amacı donanım ve yazılımı bir fonksiyonu gerçekleştirmek için verimli ve kullanışlı biçimde bir araya getirmektir.</p><p><strong>Adanmış sistem ile farkı:</strong> İlk dönemlerde gömülü sistemler yalnızca düşük seviyeli dillerle yazılmış, tek ve sabit bir görevi yerine getiren <em>adanmış (dedicated)</em> programları çalıştıran kısıtlı yapılardı. Günümüzdeki gömülü sistemler ise (örneğin modern akıllı telefonlar, ALIX veya VIA P820 kartları) işletim sistemi çalıştırabilen, çoklu arabirimlere sahip ve güncellenebilen esnek sistemlere evrilmiştir.</p>`
+        },
+        {
+          id: `q1_2`,
+          num: `1.2`,
+          q: `Gömülü sistem nedir? Bir kişisel bilgisayar gömülü sistem olarak kullanılabilir mi?`,
+          a: `<p>Gömülü sistem, az sayıda özelleşmiş işlemi yerine getiren özel amaçlı sayısal sistemdir. İşlev ve güvenlik açısından bakıldığında bir kişisel bilgisayar (PC) de teknik olarak gömülü sistem yerine kullanılabilir; ancak boyut, güç tüketimi, mekanik parça güvenilirliği, tasarım koşulları ve özellikle yüksek adetli üretimde <strong>maliyet</strong> açısından PC kullanımı pratik ve ekonomik değildir. Yüksek üretim adetlerinde ve sıkı tasarım kısıtlarında mutlaka gömülü sistem tercih edilmelidir.</p>`
+        },
+        {
+          id: `q1_3`,
+          num: `1.3`,
+          q: `Soru 1.3 tablosundaki ürün başına maliyetleri hesaplayarak (NRE: ₺1.000 / ₺50.000 / ₺200.000; Birim Maliyet: ₺500 / ₺20 / ₺1), küçük, orta ve büyük hacimli üretimler için yorum ve seçim yapınız.`,
+          a: `<p><strong>Formül:</strong> Ürün Başına Maliyet = (NRE + Birim Maliyet × Üretim Adedi) / Üretim Adedi</p><p><strong>1) 10 Adet (Küçük Hacim):</strong> Alternatif A: (1.000 + 5.000)/10 = <strong>₺600</strong> | Alternatif B: (50.000 + 200)/10 = <strong>₺5.020</strong> | Alternatif C: (200.000 + 10)/10 = <strong>₺20.001</strong>. <em>Seçim:</em> NRE’si en düşük olan <strong>1. Alternatif (₺600)</strong> seçilir.</p><p><strong>2) 1.000 Adet (Orta Hacim):</strong> Alternatif A: (1.000 + 500.000)/1.000 = <strong>₺501</strong> | Alternatif B: (50.000 + 20.000)/1.000 = <strong>₺70</strong> | Alternatif C: (200.000 + 1.000)/1.000 = <strong>₺201</strong>. <em>Seçim:</em> En dengeli toplam maliyeti veren <strong>2. Alternatif (₺70)</strong> seçilir.</p><p><strong>3) 100.000 Adet (Büyük Hacim):</strong> Alternatif A: <strong>₺500,01</strong> | Alternatif B: <strong>₺20,50</strong> | Alternatif C: (200.000 + 100.000)/100.000 = <strong>₺3</strong>. <em>Seçim:</em> Yüksek NRE adetle eridiği için birim maliyeti en düşük olan <strong>3. Alternatif (₺3)</strong> açık ara en karlıdır.</p>`
+        },
+        {
+          id: `q1_4`,
+          num: `1.4`,
+          q: `Bir gömülü sistemi beş açıdan (donanım, işlev, güvenlik ve süreklilik, tasarım koşulları, maliyet) değerlendiriniz. Hangi özellikler bir gömülü sistemi alternatifsiz yapar?`,
+          a: `<p><strong>Donanım:</strong> Çeşitli işlemci mimarileri (ARM, MIPS, PowerPC), düşük RAM/ROM/G-Ç, tek tip düşük DC besleme ve dahili hata ayıklama devreleri. <strong>İşlev:</strong> Gerçek zamanlı tepki zorunluluğu veya tek döngülü görev. <strong>Güvenlik ve süreklilik:</strong> Kapatılamayan veya ulaşılamayan kritik sistemler (reaktör, uzay aracı, uçak, ATM). <strong>Tasarım koşulları:</strong> Küçük boyut, az yer kaplama, gereksiz bileşen olmaması. <strong>Maliyet:</strong> Milyonluk üretimlerde birim maliyet avantajı.</p><p><strong>Alternatifsiz kılan özellikler:</strong> Özellikle <strong>tasarım koşulları</strong> (fiziksel boyut, güç kısıtı) ve yüksek adetli üretimdeki <strong>maliyet</strong> etkenleri gömülü sistemleri kişisel bilgisayarlara karşı alternatifsiz kılar.</p>`
+        },
+        {
+          id: `q1_5`,
+          num: `1.5`,
+          q: `Gömülü sistemleri tasarım koşulları açısından değerlendiriniz.`,
+          a: `<p>Dört temel tasarım koşulu — <strong>Taşınabilirlik</strong> (küçük fiziksel alan), <strong>Güç</strong> (düşük enerji tüketimi), <strong>Performans</strong> (istenilen çıktıyı zamanında verme yeteneği; salt saat hızı değil) ve <strong>Maliyet</strong> — birbirleriyle sürekli çekişme halindedir. Örneğin taşınabilirliği çok yüksek ve az güç tüketen bir cihaz genellikle ya daha düşük performanslıdır ya da daha maliyetlidir. Bunlara ek olarak <strong>Esneklik</strong>, <strong>Yönetilebilirlik</strong>, <strong>Doğruluk</strong> ve <strong>Güvenlik</strong> ölçütleri de gözetilmelidir.</p>`
+        },
+        {
+          id: `q1_6`,
+          num: `1.6`,
+          q: `Bir gömülü sistemin anatomisini anlatın. Kişisel bilgisayarlar ile olan farklarını gösteriniz.`,
+          a: `<p>Tipik bir gömülü sistemin (Şekil 1.10) merkezinde 32-bit RISC işlemci (veya VIA Nano gibi 64-bit düşük güçlü işlemci), kalıcı program/bellenim için <strong>Flash bellek</strong>, çalışma verileri için <strong>SDRAM</strong>, tarih/saat için <strong>Gerçek Zaman Saati (RTC)</strong> ve uygulamaya özgü çevre birimleri (UART/RS-232, Ethernet LAN, USB, 802.11 kablosuz çip kümesi) yer alır.</p><p><strong>PC ile farkları:</strong> Gömülü sistemlerde genellikle mekanik sabit disk, disket, klavye, fare veya büyük monitör yoktur; donanım yalınlaştırılmış ve yalnız hedef işlevin gerektirdiği birimlerle sınırlandırılmıştır.</p>`
+        },
+        {
+          id: `q1_7`,
+          num: `1.7`,
+          q: `Bir gömülü sistem tasarımcısının tasarıma başlamadan önce dikkat etmesi gereken konuları özetleyiniz.`,
+          a: `<p>Tasarımcı öncelikle ayrıntılı bir <strong>pazar (market) analizi</strong> yaparak hedef satış miktarını kestirmeli ve buna uygun NRE / birim maliyet dengesini seçmelidir. Sadece iyi bildiği donanıma yönelmek yerine uygulama kısıtlarına en uygun teknolojiyi objektif biçimde belirlemeli; prototip ve market zamanı gecikmelerinin yol açacağı ciro kayıplarını hesaba katmalı; yazılım-donanım optimizasyonu ile doğruluk ve güvenlik gereksinimlerini baştan planlamalıdır.</p>`
+        },
+        {
+          id: `q1_8`,
+          num: `1.8`,
+          q: `Market görüşü nedir? Market görüşünü etkileyen faktörler nelerdir?`,
+          a: `<p><strong>Market görüşü (W)</strong>, bir ürünün pazara sunulduktan sonra en yüksek satış seviyesine (tepe ciroya) ulaşmasına kadar geçen süredir. Ürünün satış ömrü (2W) üçgen bir ciro modeliyle gösterilir.</p><p><strong>Etkileyen faktörler:</strong> Ürünün pazara çıkış zamanındaki gecikme (<em>D</em>) hem toplam satış süresini kısaltır hem de tepe satış yüksekliğini (<em>H</em>’den <em>h</em>’ye) düşürerek ciroyu katlayarak azaltır (örneğin 52 haftalık ömürde 4 hafta gecikme %22, 10 hafta gecikme %50 kayba yol açar). Ayrıca prototip süresi, rakip ürünler ve fiyat rekabeti market görüşünü doğrudan etkiler.</p>`
+        }
+      ],
+      2: [
+        {
+          id: `q2_1`,
+          num: `2.1`,
+          q: `Bir gömülü sistem, geliştirme ortamına hangi yöntemlerle bağlanır?`,
+          a: `<p>Gömülü sistem geliştirme sunucusuna iki farklı yoldan bağlanır: <strong>1) Seri konsol</strong> (RS-232 kablosu veya USB-RS232 dönüştürücü ile COM bağlantı noktası üzerinden) ve <strong>2) Ağ bağlantısı</strong> (Ethernet üzerinden TFTP/ağ protokolleri ile).</p>`
+        },
+        {
+          id: `q2_2`,
+          num: `2.2`,
+          q: `Bir gömülü sistemin geliştirme ortamı ile iletişimi için neler yapılmalıdır?`,
+          a: `<p>Seri konsol için donanım tarafında RS232–TTL gerilim dönüştürücüsü bağlanmalı, geliştirme sunucusunda <code class="inline-code">dmesg | grep tty</code> ile bağlı COM/USB portu (<code class="inline-code">/dev/ttyUSB0</code>) tespit edilmeli ve <code class="inline-code">minicom</code> gibi bir terminal programı hedef kartın baud hızı ve bit ayarlarına (örn. <code class="inline-code">115200 8N1</code>) göre yapılandırılmalıdır. Ağ iletişimi içinse sunucunun IP adresi önyükleyicinin beklediği <em>Host IP</em> ile aynı ağda elle ayarlanmalı ve <code class="inline-code">tftpd</code> sunucusu kurulmalıdır.</p>`
+        },
+        {
+          id: `q2_3`,
+          num: `2.3`,
+          q: `TTL ve RS232 sinyaller arasındaki farkları gösteriniz.`,
+          a: `<p><strong>TTL sinyalleri</strong> 0 V ile +5 V gerilim aralığında çalışır (mantıksal 1 yüksek gerilim, mantıksal 0 düşük gerilim) ve gömülü işlemci/UART uçlarında kullanılır. <strong>RS-232 sinyalleri</strong> ise ±13 V aralığındadır, gürültüye daha dayanıklıdır ve bilgisayarların COM portlarında kullanılır; ayrıca TTL’e göre mantıksal polaritesi terslenmiştir.</p>`
+        },
+        {
+          id: `q2_4`,
+          num: `2.4`,
+          q: `TTL ve RS232 sinyaller birbirlerine nasıl dönüştürülür?`,
+          a: `<p>İki sinyalin gerilim seviyelerini ve mantıksal polaritelerini eşleştirmek için gömülü sistem ile PC arasına bir <strong>RS232–TTL dönüştürücü devre</strong> (RX–TX–GND–VCC bağlantılı seviye dönüştürücü tümleşik devre, örn. MAX232 tabanlı devre) yerleştirilir. PC tarafında COM portu yoksa ayrıca bir <strong>USB-RS232 dönüştürücü</strong> kullanılır.</p>`
+        },
+        {
+          id: `q2_5`,
+          num: `2.5`,
+          q: `Seri konsol ile iletişim için geliştirme ortamında yüklenmesi gereken program hangisidir?`,
+          a: `<p>Kitapta kurulumu ve ayarları gösterilen temel terminal programı <strong>Minicom</strong>’dur (<code class="inline-code">sudo apt-get install minicom</code>). Alternatif olarak <em>GTK Term</em>, <em>CuteCom</em>, <em>PicoCom</em> ve <em>GNUScreen</em> programları da kullanılabilir.</p>`
+        },
+        {
+          id: `q2_6`,
+          num: `2.6`,
+          q: `Önyükleyici nedir?`,
+          a: `<p><strong>Önyükleyici (bootloader)</strong>, gömülü sistem açıldığında çalışan ilk kısa kod parçasıdır; temel donanımı başlatıp işletim sistemi kalıbını belleğe yüklemekten sorumludur. Açık kaynak örnekleri arasında <em>U-Boot</em>, <em>RedBoot</em>, <em>Umon</em> ve kitapta incelenen <em>CFE</em> bulunur.</p>`
+        },
+        {
+          id: `q2_7`,
+          num: `2.7`,
+          q: `BIOS nedir, BIOS'un gömülü sistemlerde kullanılan alternatifi nedir?`,
+          a: `<p><strong>BIOS (Basic Input-Output System)</strong>, x86 işlemcili anakartlarda kalıcı bellekte bulunan, ilk elektrik verildiğinde temel donanım kontrollerini yapıp belleği hazırlayan ve diskten işletim sistemini yükleyen sistem yapılandırma programıdır. Gömülü sistemlerde BIOS’un karşılığı olarak kullanılan alternatif yazılım <strong>önyükleyici (bootloader)</strong>’dir.</p>`
+        },
+        {
+          id: `q2_8`,
+          num: `2.8`,
+          q: `Önyükleyicinin sorumlu olduğu görevler nelerdir?`,
+          a: `<p>Önyükleyicinin altı temel görevi şunlardır: (1) Temel donanım kontrollerinin gerçekleştirilmesi, (2) Sistem belleğinin ilk konuma getirilmesi, (3) Bellek ve yan donanımlar için kesme devresi gibi sistem kaynaklarının tahsis edilmesi, (4) İşletim sistemine ait kalıbın bulunması ve yüklenmesi, (5) Genellikle sıkıştırılmış olan bu kalıbın açılması, (6) İşletim sisteminin başlatılması.</p>`
+        },
+        {
+          id: `q2_9`,
+          num: `2.9`,
+          q: `Bir gömülü sisteme bellenim yüklemek için neler yapılmalıdır?`,
+          a: `<p>Geliştirme sunucusuna <code class="inline-code">xinetd</code>, <code class="inline-code">tftpd</code> ve <code class="inline-code">tftp</code> kurulur; <code class="inline-code">/etc/xinetd.d/tftp</code> dosyasında UDP 69 portu ve <code class="inline-code">/tftpboot</code> dizini ayarlanıp servis yeniden başlatılır. Bellenim kalıbı (örn. <code class="inline-code">firm.bin</code>) <code class="inline-code">/tftpboot</code> içine konur, sunucu IP’si <code class="inline-code">Host IP</code> (192.168.1.2) olarak ayarlanır. Ardından seri konsoldan CFE önyükleyicisine <code class="inline-code">e a</code> ile flash silinip <code class="inline-code">f firm.bin</code> komutu verilerek kalıp flash belleğe yazdırılır.</p>`
+        },
+        {
+          id: `q2_10`,
+          num: `2.10`,
+          q: `Bir gömülü sistem geliştirme sunucusuna ağ yoluyla nasıl bağlanır?`,
+          a: `<p>Önyükleyici seri konsol çıktısında kendi sabit IP’sini (<em>Board IP: 192.168.1.1</em>) ve sunucuda beklediği IP’yi (<em>Host IP: 192.168.1.2</em>) bildirir. Geliştirme sunucusunun ağ arayüzü bu sabit IP ile el ile yapılandırılır, güvenlik duvarı UDP 69 (TFTP) trafiğine izin verecek biçimde ayarlanır ve Ethernet kablosuyla fiziksel bağlantı sağlanır.</p>`
+        },
+        {
+          id: `q2_11`,
+          num: `2.11`,
+          q: `Önyükleyici ve ağ iletişimi hakkında bilgi veriniz.`,
+          a: `<p>Önyükleyici yalnızca temel sabit IP adresleri üzerinden basit ağ protokollerini (özellikle <strong>TFTP</strong>) destekler. Bu sayede üzerinde henüz işletim sistemi bulunmayan bir hedef karta ağ üzerinden çekirdek ve dosya sistemi kalıpları hızlıca indirilebilir veya flash bellek yıpratılmadan ağdan doğrudan çalıştırılabilir.</p>`
+        },
+        {
+          id: `q2_12`,
+          num: `2.12`,
+          q: `Bir gömülü sistem uzak kaynakta bulunan bir bellenimi nasıl kullanır?`,
+          a: `<p>CFE önyükleyicisinde <code class="inline-code">c</code> komutuyla yapılandırma moduna girilip <code class="inline-code">Run from flash/host (f/h)</code> seçeneği <strong>h</strong> (host) olarak değiştirilir ve <code class="inline-code">Default host run file name</code> alanına sunucudaki kalıp adı (<code class="inline-code">firm.bin</code>) yazılır. Sistem yeniden başlatıldığında kalıbı kendi flash belleği yerine TFTP sunucusundaki <code class="inline-code">/tftpboot</code> dizininden indirip RAM üzerinde çalıştırır; bu yöntem flash bellek ömrünü uzatır ve hata ayıklamayı hızlandırır.</p>`
+        }
+      ],
+      3: [
+        {
+          id: `q3_1`,
+          num: `3.1`,
+          q: `Gömülü sistemlerde işletim sistemi seçimini 5 açıdan (üretici bağımsızlığı, satışa hazır gelme zamanı, farklı donanım desteği, maliyet, kaynak kodu) değerlendiriniz. Seçiminiz ne olurdu?`,
+          a: `<p><strong>Üretici bağımsızlığı:</strong> Tescilli RTOS’lar tek üreticiye bağımlı kılar; Linux ortak çekirdek yapısı sayesinde tedarikçi değişimine izin verir. <strong>Satışa hazır gelme zamanı:</strong> TCP/IP, sürücüler ve yardımcı araçlar hazır olduğu için geliştirme süresini kısaltır. <strong>Farklı donanım desteği:</strong> ARM, MIPS, PowerPC, x86 gibi birçok mimariyi ve G/Ç aygıtını destekler. <strong>Maliyet:</strong> Lisans maliyeti yoktur; araçlar ücretsizdir. <strong>Kaynak kodu:</strong> Açık kaynak olması sayesinde sistem içi incelenebilir ve hatalar hızla giderilir. Bu nedenlerle seçim <strong>Gömülü Linux</strong> olur.</p>`
+        },
+        {
+          id: `q3_2`,
+          num: `3.2`,
+          q: `Bir gömülü sistemde uygun olmayan bir işletim sistemi kullanmanın dezavantajlarını anlatınız.`,
+          a: `<p>Donanım özelliklerinden (örneğin yeni G/Ç birimleri veya bellek kısıtlarından) tam yararlanılamaz, yüksek lisans ve eğitim maliyetleri ürün başına maliyeti artırır, üretici desteğindeki gecikmeler nedeniyle ürün pazara geç çıkar (market görüşü ve ciro kaybı yaşanır) ve kaynak koda erişilemediği için sistem optimizasyonu yapılamaz.</p>`
+        },
+        {
+          id: `q3_3`,
+          num: `3.3`,
+          q: `Bir Linux kalıbının yapısını özetleyiniz.`,
+          a: `<p>Şekil 3.2’ye göre temel bir gömülü Linux kalıbı altı katmandan oluşur: <strong>1) Önyükleyici</strong>, <strong>2) Çekirdek (Kernel)</strong>, <strong>3) Dosya Sistemi</strong> (ext2/ext3/ext4, jffs2 vb.), <strong>4) Çekirdek Modülleri</strong>, <strong>5) Kütüphaneler</strong> ve <strong>6) Uygulamalar</strong>.</p>`
+        },
+        {
+          id: `q3_4`,
+          num: `3.4`,
+          q: `Örnek bir Linux kalıbı nasıl oluşturulur?`,
+          a: `<p><code class="inline-code">dd if=/dev/zero of=gomsis.img bs=1M count=300</code> ile boş disk kalıbı oluşturulur; <code class="inline-code">losetup</code> ve <code class="inline-code">fdisk</code> ile açılabilir birincil disk bölümü tanımlanır. Ardından <code class="inline-code">32256</code> bayt ofsetle (<code class="inline-code">63 × 512</code>) loopback bağlanıp <code class="inline-code">mkfs.ext3</code> ile biçimlendirilir, <code class="inline-code">/mnt/dsk</code> altına bağlanır ve standart Linux dizin ağacı (<code class="inline-code">/dev/console</code>, <code class="inline-code">/dev/null</code>, <code class="inline-code">/bin</code>, <code class="inline-code">/etc</code>, <code class="inline-code">/proc</code>, <code class="inline-code">/sys</code> vb.) oluşturulur.</p>`
+        },
+        {
+          id: `q3_5`,
+          num: `3.5`,
+          q: `Bir Linux kalıbına önyükleyici eklenmesi işlemini anlatınız.`,
+          a: `<p>Kalıp içindeki <code class="inline-code">/boot/grub</code> dizini oluşturulup mevcut GRUB stage dosyaları kopyalanır ve çekirdek/initrd yollarını içeren <code class="inline-code">menu.lst</code> açılış menüsü düzenlenir. Kalıp <code class="inline-code">umount</code> edilip <code class="inline-code">grub</code> konsolunda <code class="inline-code">device (hd0) gomsis.img</code>, <code class="inline-code">root (hd0,0)</code> ve <code class="inline-code">setup (hd0)</code> komutlarıyla önyükleyici disk kalıbının MBR bölümüne yazılır.</p>`
+        },
+        {
+          id: `q3_6`,
+          num: `3.6`,
+          q: `Bir Linux kalıbına paket eklenmesi işlemini anlatınız.`,
+          a: `<p><code class="inline-code">aptitude reinstall -d -y</code> ile gerekli temel <code class="inline-code">.deb</code> paketleri (<code class="inline-code">linux-image</code>, <code class="inline-code">libc6</code>, <code class="inline-code">libgcc1</code>, <code class="inline-code">bash</code>, <code class="inline-code">busybox</code>, <code class="inline-code">libncurses5</code>) önbelleğe (<code class="inline-code">/var/cache/apt/archives</code>) indirilir. Kalıp ofsetle bağlandıktan sonra <code class="inline-code">dpkg -x paket.deb /mnt/dsk</code> komutuyla paketler kalıp dosya sistemine açılır ve <code class="inline-code">sync</code> ile kalıba yazılır.</p>`
+        },
+        {
+          id: `q3_7`,
+          num: `3.7`,
+          q: `Bir Linux kalıbına uygulama ekleme işlemini anlatınız.`,
+          a: `<p>Geliştirilen veya çapraz derlenen çalıştırılabilir uygulama dosyası (ve ihtiyaç duyduğu kaynak dosyalar), <code class="inline-code">losetup</code> ve <code class="inline-code">mount</code> ile geliştirme sunucusuna bağlanan kalıp dosya sisteminin (<code class="inline-code">rootfs.ext2</code>) uygun dizinine (<code class="inline-code">cp</code> ile) kopyalanır; ardından <code class="inline-code">sync</code>, <code class="inline-code">umount</code> ve <code class="inline-code">losetup -d</code> ile kalıp güvenle kapatılır.</p>`
+        },
+        {
+          id: `q3_8`,
+          num: `3.8`,
+          q: `Bir gömülü sistem için işletim sistemi ve yardımcı araçları derlemenin en kolay yolu nedir? Örnekler veriniz. Hedef sisteme nasıl aktarılır?`,
+          a: `<p>En kolay yol, araç zinciri, çekirdek ve kök dosya sistemini otomatik indirip derleyen otomasyon araçlarını kullanmaktır: <strong>Buildroot</strong>, <em>Scratchbox</em>, <em>ELDK</em> ve <em>Crosstool</em> bunlara örnektir. Derlenen kalıpların aktarımı için geliştirme sunucusunda <strong>TFTP sunucusu</strong> (<code class="inline-code">/tftpboot</code>), hedef kartta ise ağ/seri konsol destekli bir <strong>önyükleyici</strong> (CFE, U-Boot) veya doğrudan <strong>CF/SD kart okuyucu</strong> ve <code class="inline-code">dd</code> / dosya kopyalama araçları hazır olmalıdır.</p>`
+        },
+        {
+          id: `q3_9`,
+          num: `3.9`,
+          q: `Gömülü sistemler için kullanılabilen emülatör yazılımlarına örnek verin.`,
+          a: `<p>Kitapta ayrıntılı olarak anlatılan ve farklı işlemci mimarilerini (ARM, MIPS, x86) öykünebilen açık kaynaklı emülatör yazılımı <strong>QEMU</strong>’dur (<code class="inline-code">qemu-system-arm</code>). Ayrıca mobil/Android gömülü geliştirme ortamında kullanılan <strong>Android Virtual Device (AVD)</strong> öykünücüsü de Bölüm 6’da örnek olarak verilmiştir.</p>`
+        },
+        {
+          id: `q3_10`,
+          num: `3.10`,
+          q: `Buildroot'a paket nasıl eklenir? Anlatınız.`,
+          a: `<p>1) <code class="inline-code">package/</code> altında paket klasörü açılır (örn. <code class="inline-code">package/foo</code>) ve menü tanımı ile bağımlılıkları (<code class="inline-code">select</code>) içeren <strong>Config.in</strong> dosyası yazılır. 2) Paketin sürümü, kaynak URL’si, bağımlılıkları ve derleme adımlarını içeren <strong>foo.mk</strong> dosyası hazırlanır. 3) Üst <code class="inline-code">package/Config.in</code> dosyasının ilgili kategorisine <code class="inline-code">source "package/foo/Config.in"</code> satırı eklenerek paket <code class="inline-code">make menuconfig</code> arayüzünde görünür hale getirilir.</p>`
+        }
+      ],
+      4: [
+        {
+          id: `q4_1`,
+          num: `4.1`,
+          q: `Gömülü sistemler için işletim sistemi olarak Linux'un seçilmesinin uygulama geliştirme aşaması açısından ne gibi yararları olmaktadır?`,
+          a: `<p>Masaüstünde Linux üzerinde uygulama geliştirirken kazanılan tüm bilgi, yetenek ve mevcut C/C++ kodları büyük bir uyarlama gerektirmeden kullanılabilir. Standart C kütüphanesi dosya, G/Ç ve ağ desteğini hazır sunar; geliştirilen uygulamalar hedef karta yüklenmeden önce geliştirme sunucusunda veya QEMU ile test edilebilir ve aynı kaynak kod hedef mimari için çapraz derlenebilir.</p>`
+        },
+        {
+          id: `q4_2`,
+          num: `4.2`,
+          q: `Bir gömülü sistem üzerinde uygulama geliştirmek neden uygun değildir?`,
+          a: `<p>Üç temel nedenle uygun değildir: (1) Hedef kartın depolama ve bellek (RAM) kapasitesi kısıtlıdır, (2) Hedef kart geliştirme sunucusuna kıyasla çok yavaştır, (3) Derleyici ve hata ayıklayıcı gibi geliştirme araçları genellikle hedef kart üzerine yüklenmez.</p>`
+        },
+        {
+          id: `q4_3`,
+          num: `4.3`,
+          q: `Çapraz derleme nedir?`,
+          a: `<p><strong>Çapraz derleme (cross-compilation)</strong>, derleme işleminin yapıldığı geliştirme sunucusunun işlemci mimarisinden (örn. x86) farklı bir hedef platform mimarisi (örn. ARM, MIPS) için çalıştırılabilir makine kodu üretme işlemidir.</p>`
+        },
+        {
+          id: `q4_4`,
+          num: `4.4`,
+          q: `Çapraz derleme neler gerektirmektedir?`,
+          a: `<p>Hedef mimariye özel bir <strong>çapraz derleme araç zinciri</strong> gerektirir. Bu araç zinciri dört ana bileşenden oluşur: <strong>Binutils</strong> (<code class="inline-code">as</code>, bağlayıcı, <code class="inline-code">ar</code>, <code class="inline-code">strip</code> vb.), <strong>Çekirdek Başlıkları</strong>, <strong>GCC Derleyicisi</strong> ve hedef sistemde kullanılacak <strong>C Kütüphanesi</strong> (<code class="inline-code">uClibc</code>, <code class="inline-code">glibc</code> vb.). Ayrıca Buildroot ile üretilen araç zincirinin yolu (<code class="inline-code">output/host/usr/bin</code>) <code class="inline-code">PATH</code> değişkenine eklenmelidir.</p>`
+        },
+        {
+          id: `q4_5`,
+          num: `4.5`,
+          q: `C çekirdek başlıkları ne işe yarar?`,
+          a: `<p><strong>Çekirdek başlıkları</strong>, kullanıcı alanındaki derlenmiş programların ve C kütüphanelerinin Linux çekirdeği ile iletişim kurabilmesi için gereken sistem çağrı numaralarını, sabit değişken tanımlarını ve veri yapılarını sağlar; ayrıca C kütüphanesinin kendisinin derlenebilmesi için de zorunludur.</p>`
+        },
+        {
+          id: `q4_6`,
+          num: `4.6`,
+          q: `C kaynak koduna sahip bir uygulama nasıl derlenmektedir?`,
+          a: `<p>Çapraz derleme araç zinciri <code class="inline-code">PATH</code>’e eklendikten sonra hedef mimariye ait C derleyicisi çağrılır: <code class="inline-code">arm-linux-gcc -o merhaba merhaba.c</code>. Oluşan dosyanın hedef mimariye uygunluğu <code class="inline-code">file merhaba</code> komutuyla doğrulanır (<em>ELF 32-bit LSB executable, ARM</em>).</p>`
+        },
+        {
+          id: `q4_7`,
+          num: `4.7`,
+          q: `C++ kaynak koduna sahip bir uygulama nasıl derlenmektedir?`,
+          a: `<p>C++ kaynak kodları için araç zincirindeki C++ derleyicisi (<code class="inline-code">arm-linux-g++</code>) kullanılır: <code class="inline-code">arm-linux-g++ uygulama.cpp -o uygulama</code>.</p>`
+        },
+        {
+          id: `q4_8`,
+          num: `4.8`,
+          q: `Bir kütüphane içeren kaynak kodu nasıl derlenmektedir?`,
+          a: `<p>Çapraz derlemede harici kütüphanelerin de hedef mimari için derlenmiş olması gerekir. Derleme sırasında bağlanacak kütüphane <code class="inline-code">-l</code> parametresiyle (örn. <code class="inline-code">-ldirectfb</code>), hedef platforma ait başlık dosyalarının yolu ise <code class="inline-code">-I</code> parametresiyle (örn. <code class="inline-code">-I../host/usr/.../sysroot/usr/include/directfb</code>) derleyiciye verilir.</p>`
+        },
+        {
+          id: `q4_9`,
+          num: `4.9`,
+          q: `Derlenen bir uygulama hedef platforma ait kalıba nasıl aktarılır?`,
+          a: `<p>Hedef dosya sistemi kalıbı (<code class="inline-code">rootfs.ext2</code>) <code class="inline-code">sudo losetup /dev/loop0 rootfs.ext2</code> ve <code class="inline-code">sudo mount -t ext2 /dev/loop0 mount</code> ile bir klasöre bağlanır. Çalıştırılabilir dosya ve gerekli varlıklar (<code class="inline-code">deneme.png</code> gibi) <code class="inline-code">sudo cp</code> ile <code class="inline-code">mount</code> içine kopyalanır; ardından <code class="inline-code">sync</code>, <code class="inline-code">sudo umount mount</code> ve <code class="inline-code">sudo losetup -d /dev/loop0</code> ile bağlantı kesilir.</p>`
+        }
+      ],
+      5: [
+        {
+          id: `q5_1`,
+          num: `5.1`,
+          q: `Derlenecek olan çekirdeğe ait özelleştirmeler hangi komut kullanılarak yapılır?`,
+          a: `<p>Buildroot dizini içinde <code class="inline-code">make linux-menuconfig</code> komutu çalıştırılarak Linux çekirdeğinin grafik/metin tabanlı yapılandırma menüsü açılır ve sürücü ile dosya sistemi özelleştirmeleri yapılır.</p>`
+        },
+        {
+          id: `q5_2`,
+          num: `5.2`,
+          q: `Çekirdek tarafından sağlanan sürücü desteklerine örnek veriniz.`,
+          a: `<p>Linux çekirdeği <code class="inline-code">Device Drivers</code> altında PATA/SATA sabit disk denetleyicileri, Ethernet ve kablosuz ağ kartları, USB yığını ve USB-RS232 seri dönüştürücü yonga sürücüleri (FTDI, PL2303, CP210x vb.) ile yerleşik seri port sürücülerine doğrudan destek sağlar.</p>`
+        },
+        {
+          id: `q5_3`,
+          num: `5.3`,
+          q: `Harici USB üzerinde bulunan, ext2 biçiminde tutulan bir kalıp için hangi çekirdek seçeneklerinin aktif edilmesi gerekmektedir?`,
+          a: `<p>Öncelikle <code class="inline-code">Device Drivers</code> altında <strong>USB desteği</strong> (USB host denetleyici ve USB Mass Storage / depolama desteği), ek olarak <strong>SCSI disk desteği</strong> ve <code class="inline-code">File systems</code> bölümünde <strong>ext2 dosya sistemi desteği</strong> çekirdeğe yerleşik (<code class="inline-code">[*]</code>) olarak eklenmelidir.</p>`
+        },
+        {
+          id: `q5_4`,
+          num: `5.4`,
+          q: `Busybox'a ait özelleştirmeler hangi komut kullanılarak yapılır?`,
+          a: `<p>Buildroot dizini içinde <code class="inline-code">make busybox-menuconfig</code> komutu kullanılarak Busybox paketine dahil edilecek komutlar ve ağ servisleri (<code class="inline-code">httpd</code> gibi) yapılandırılır.</p>`
+        },
+        {
+          id: `q5_5`,
+          num: `5.5`,
+          q: `Buildroot tarafından gerçekleştirilen önceki derleme ve kalıntıları hangi komut ile silinmektedir?`,
+          a: `<p>Tüm yapılandırma ve önceki derleme kalıntılarını tamamen sıfırlamak için <code class="inline-code">make distclean</code> kullanılır. Ancak yapılandırmaları koruyup yalnızca derlenmiş çıktı kalıplarını temizlemek için <code class="inline-code">rm -rf output/</code> komutu tercih edilir.</p>`
+        },
+        {
+          id: `q5_6`,
+          num: `5.6`,
+          q: `Çekirdek ve busybox'a ait yapılmış özelleştirmeler Buildroot tarafından yapılacak olan derlemeye nasıl dahil edilir?`,
+          a: `<p><code class="inline-code">linux-menuconfig</code> ve <code class="inline-code">busybox-menuconfig</code> içinde yapılan ayarlar alternatif bir dosyaya (örn. <code class="inline-code">gomsis-kernel.config</code> ve <code class="inline-code">gomsis-busybox.config</code>) kaydedilir. Ardından <code class="inline-code">make menuconfig</code> içinde <em>Kernel -&gt; Configuration file path</em> ve Busybox yapılandırma dosyası yoluna bu dosyalar gösterilir, <code class="inline-code">rm -rf output/</code> sonrası <code class="inline-code">make</code> çalıştırılır.</p>`
+        },
+        {
+          id: `q5_7`,
+          num: `5.7`,
+          q: `Syslinux önyükleyicisinin yüklenme adımlarını yazınız.`,
+          a: `<p>1) Syslinux arşivi indirilip açılır (<code class="inline-code">tar xzvf syslinux-4.05.tar.gz</code>). 2) <code class="inline-code">dd if=mbr/mbr.bin of=/dev/sdb</code> ile 440 baytlık MBR kaydı CF karta yazılır. 3) Bağlanan bölüme <code class="inline-code">extlinux/extlinux --install /mnt/gomsis</code> ile önyükleyici kurulur. 4) <code class="inline-code">bzImage</code> çekirdeği kopyalanır ve <code class="inline-code">/mnt/gomsis/extlinux.conf</code> içine <code class="inline-code">KERNEL bzImage</code> ile <code class="inline-code">APPEND rw root=/dev/hda0</code> satırları yazılır.</p>`
+        },
+        {
+          id: `q5_8`,
+          num: `5.8`,
+          q: `Busybox tarafından sunulan Web sunucusunun adı nedir? Bu sunucu bir derlemeye nasıl dahil edilir? Ayarları nasıl yapılır?`,
+          a: `<p>Web sunucusunun adı <strong>httpd</strong>’dir. <code class="inline-code">make busybox-menuconfig</code> içinde <em>Networking Utilities -&gt; httpd</em> (CGI desteğiyle birlikte) seçilerek derlemeye dahil edilir. Ayarları <code class="inline-code">/etc/httpd.conf</code> dosyasında (<code class="inline-code">A:*</code> tüm IP’lere izin ve <code class="inline-code">/cgi-bin:admin:password</code> kimlik doğrulaması) yapılır; <code class="inline-code">/usr/www/cgi-bin</code> klasörleri oluşturulup yetkilendirilir ve <code class="inline-code">httpd -c /etc/httpd.conf -p 80 -h /usr/www</code> komutu <code class="inline-code">/etc/init.d</code> açılış yordamına eklenir.</p>`
+        },
+        {
+          id: `q5_9`,
+          num: `5.9`,
+          q: `Delab multi das kontrol kartı Linux ortamında nasıl kontrol edilir?`,
+          a: `<p>USB-RS232 sürücüsüyle Linux’ta seri port (<code class="inline-code">/dev/ttyUSB1</code>) olarak tanınan kartla <strong>38400 Baud, 8, N, 1</strong> ayarlarıyla haberleşilir. Çıkış portlarını açıp kapatmak için <code class="inline-code">[STX][O][PortNo][Durum][ETX]</code> (ASCII 2, ASCII 79, 1..10, 0/1, ASCII 3) karakter dizisi bu seri aygıta gönderilir; kart işlem başarılı olduğunda <code class="inline-code">OK [CR][LF]</code> yanıtı döndürür. Web arayüzünden ise <code class="inline-code">cgi-bin</code> içindeki bash betikleri (<code class="inline-code">klima_ac</code>, <code class="inline-code">klima_kapa</code>) bu komutları seri porta yazar.</p>`
+        },
+        {
+          id: `q5_10`,
+          num: `5.10`,
+          q: `Buildroot tarafından yapılan bir derleme hedef platformun sabit diskine nasıl yüklenebilir?`,
+          a: `<p>Hedef depolama birimi (CF kart/sabit disk) geliştirme bilgisayarına bağlanıp biçimlendirilir ve bir klasöre (<code class="inline-code">/mnt/gomsis</code>) bağlanır. MBR ve Syslinux/Extlinux kurulduktan sonra Buildroot’un <code class="inline-code">output/images/</code> altında ürettiği çekirdek kalıbı (<code class="inline-code">bzImage</code>) doğrudan kopyalanır, kök dosya sistemi arşivi (<code class="inline-code">rootfs.tar</code>) ise <code class="inline-code">tar -xvf rootfs.tar</code> komutuyla hedef diskin köküne açılır.</p>`
+        },
+        {
+          id: `q5_11`,
+          num: `5.11`,
+          q: `Bir derleme hedef platforma yüklendikten sonra sistem çalıştırılmadan önce hangi ayarlara ait konfigürasyon dosyaları sisteme dahil edilmelidir? Açıklayınız.`,
+          a: `<p>1) <strong>Önyükleyici menü dosyası</strong> (<code class="inline-code">/mnt/gomsis/extlinux.conf</code>): Hangi çekirdeğin hangi kök disk aygıtıyla (<code class="inline-code">root=/dev/hda0</code>) açılacağını belirler. 2) <strong>Ağ yapılandırması</strong> (<code class="inline-code">/etc/network/interfaces</code>): Hedef cihazın statik IP, ağ maskesi ve ağ geçidi ayarlarını tanımlar. 3) <strong>Web sunucu ve başlangıç yordamları</strong> (<code class="inline-code">/etc/httpd.conf</code> ve <code class="inline-code">/etc/init.d</code> betikleri): Servislerin açılışta otomatik başlamasını ve web kök/CGI erişim güvenliğini sağlar.</p>`
+        }
+      ]
+    };
+
+    const IMAGE_LAYERS = [
+      {
+        code: `KATMAN 01 / 06`,
+        title: `Önyükleyici (Bootloader — GRUB / U-Boot / CFE / Syslinux)`,
+        desc: `Sistem enerjilendiğinde çalışan ilk koddur. Belleği ve temel donanımı hazırlar, ardından sıkıştırılmış Linux çekirdeğini belleğe yükleyip başlatır.`,
+        cmd: `grub> device (hd0) gomsis.img\ngrub> root (hd0,0)\ngrub> setup (hd0)`
+      },
+      {
+        code: `KATMAN 02 / 06`,
+        title: `Çekirdek (Linux Kernel — zImage / bzImage)`,
+        desc: `Linus Torvalds tarafından başlatılan açık kaynaklı işletim sistemi çekirdeğidir. İşlemci, bellek, kesme ve donanım sürücülerini yönetir; kullanıcı komut istemi (shell) ile karıştırılmamalıdır.`,
+        cmd: `make linux-menuconfig\n# Çıktı: output/images/zImage (ARM) veya bzImage (x86)`
+      },
+      {
+        code: `KATMAN 03 / 06`,
+        title: `Dosya Sistemi (ext2 / ext3 / jffs2 / ubifs / squashfs / romfs)`,
+        desc: `Dosyaların hiyerarşik ağaç yapısında saklanmasını sağlar. Gömülü flash belleklerde jffs2/ubifs/squashfs veya SD/CF kartlarda ext2/ext3 kullanılır.`,
+        cmd: `losetup -o 32256 /dev/loop0 gomsis.img   # 63 sektör * 512 bayt = 32256\nmkfs.ext3 /dev/loop0`
+      },
+      {
+        code: `KATMAN 04 / 06`,
+        title: `Çekirdek Modülleri`,
+        desc: `Donanım sürücülerinin (USB-RS232, ağ kartı, PATA/SATA vb.) çekirdeğe dinamik veya yerleşik olarak sağladığı sürücü katmanıdır; kök dosya sisteminde /lib/modules altında tutulur.`,
+        cmd: `# Device Drivers -> USB Serial Converter Support\n# <M> modül veya [*] çekirdeğe yerleşik`
+      },
+      {
+        code: `KATMAN 05 / 06`,
+        title: `Kütüphaneler (uClibc / glibc / libgcc / DirectFB)`,
+        desc: `Uygulamalar ile çekirdek arasında arayüz görevi gören C kütüphaneleri ve grafik/ağ kütüphaneleridir. Gömülü sistemlerde küçük boyutu nedeniyle sıklıkla uClibc seçilir.`,
+        cmd: `dpkg -x libc6_..._i386.deb /mnt/dsk\n# Buildroot Toolchain -> C library (uClibc)`
+      },
+      {
+        code: `KATMAN 06 / 06`,
+        title: `Uygulamalar (Busybox / Kullanıcı Uygulamaları / CGI)`,
+        desc: `Cihazın asıl görevini yerine getiren programlardır. Busybox temel UNIX komutlarını ve httpd web sunucusunu tek küçük ikili pakette sunar.`,
+        cmd: `dpkg -x busybox_..._i386.deb /mnt/dsk\n# Örnekler: ./merhaba, ./directfb, /usr/www/cgi-bin/klima_ac`
+      }
+    ];
+
+    const QUIZ_DATA = [
+      {
+        id: `qz1`,
+        q: `1. NRE maliyeti ₺100.000, birim maliyeti ₺2 olan bir gömülü sistemden 100.000 adet üretildiğinde ürün başına maliyet kaç TL olur?`,
+        opts: [`₺1`, `₺2`, `₺3`, `₺102`],
+        correct: 2,
+        exp: `Toplam Maliyet = 100.000 + (2 × 100.000) = ₺300.000. Ürün Başına Maliyet = 300.000 / 100.000 = ₺3 (Tablo 1.1).`
+      },
+      {
+        id: `qz2`,
+        q: `2. Market ömrü 2W = 52 hafta olan bir üründe pazara 10 hafta geç çıkılması (D = 10) ciroda yaklaşık ne kadar kayba yol açar?`,
+        opts: [`%10`, `%22`, `%35`, `%50`],
+        correct: 3,
+        exp: `Hem satış penceresi daraldığı hem de market görüşü tepe noktası (h) düştüğü için 2W=52 ve D=10 haftada kayıp %50 düzeyine ulaşır.`
+      },
+      {
+        id: `qz3`,
+        q: `3. Seri konsolda kullanılan RS-232 ve TTL sinyallerinin gerilim aralıkları sırasıyla hangisidir?`,
+        opts: [`±13V ve 0–5V`, `0–5V ve ±13V`, `±5V ve 0–12V`, `0–3.3V ve ±24V`],
+        correct: 0,
+        exp: `RS-232 sinyalleri ±13V aralığındadır; gömülü sistem UART uçlarındaki TTL sinyalleri ise 0–5V aralığındadır.`
+      },
+      {
+        id: `qz4`,
+        q: `4. Önyükleyicisi silinen ve seri konsoldan artık yanıt alınamayan bir gömülü karta önyükleyici hangi arabirimle yeniden yüklenir?`,
+        opts: [`TFTP`, `DHCP`, `JTAG`, `RS-485`],
+        correct: 2,
+        exp: `Seri konsola erişilemediğinde JTAG bağlantı birimiyle yeniden yükleme yapılır; JTAG ile de yüklenemezse flash bellek sökülüp flash programlayıcıya takılır.`
+      },
+      {
+        id: `qz5`,
+        q: `5. Manuel disk kalıbı biçimlendirilirken losetup komutunda kullanılan 32256 baytlık ofset değeri nasıl hesaplanır?`,
+        opts: [`32 sektör × 1024 bayt`, `63 sektör × 512 bayt`, `64 sektör × 512 bayt`, `128 sektör × 256 bayt`],
+        correct: 1,
+        exp: `İlk iz (track) 63 sektör ve her sektör 512 bayt olduğundan ilk bölüm 63 × 512 = 32256 konumundan başlar; bu ofset MBR/bölüm tablosunu korur.`
+      },
+      {
+        id: `qz6`,
+        q: `6. Buildroot ile derlenen bir ARM sistemini QEMU üzerinde çalıştırırken rootfs.ext2 kalıbı çekirdeğe hangi parametreyle kök sürücü olarak tanıtılır?`,
+        opts: [`-append "root=/dev/hda1"`, `-append "root=/dev/sda"`, `-boot /dev/loop0`, `-initrd rootfs.tar`],
+        correct: 1,
+        exp: `QEMU diskleri SCSI adaptörü olarak emüle ettiği için -hda rootfs.ext2 ile verilen kalıp -append "root=/dev/sda" olarak tanıtılır.`
+      },
+      {
+        id: `qz7`,
+        q: `7. Çapraz derleme araç zincirinde ikili (binary) dosyaların kullanılmayan bölümlerini atarak boyutunu küçülten Binutils aracı hangisidir?`,
+        opts: [`readelf`, `ranlib`, `strip`, `nm`],
+        correct: 2,
+        exp: `strip komutu çalıştırılabilir ikili dosyaların kullanılmayan sembol/hata ayıklama kısımlarını atarak dosya boyutunu küçültür.`
+      },
+      {
+        id: `qz8`,
+        q: `8. Kontrol ağırlıklı gömülü sistemlerde (örn. park bileti otomatı) mantıksal tasarım hatalarını önlemek için en sık tercih edilen model hangisidir?`,
+        opts: [`Veri Akışı Modeli`, `Durum Makinesi Modeli`, `Sıralı Program Modeli`, `İletişimli İşlem Modeli`],
+        correct: 1,
+        exp: `Durum Makinesi Modeli (State Machine), olası tüm durumları ve geçiş koşullarını açıkça gösterdiği için kontrol ağırlıklı gömülü sistemlerde tercih edilir.`
+      },
+      {
+        id: `qz9`,
+        q: `9. Ev otomasyonunda kullanılan Delab 10 Kanal USB I/O kartına 1 numaralı çıkışı AÇMAK için gönderilen çerçeve ve seri port hızı nedir?`,
+        opts: [`[STX][O][1][1][ETX] · 38400 8N1`, `[CR][O][1][0][LF] · 115200 8N1`, `[STX][I][1][1][ETX] · 9600 8N1`, `[ETX][O][1][1][STX] · 38400 8E1`],
+        correct: 0,
+        exp: `Delab protokolü 38400 Baud, 8, N, 1 ile çalışır; çıkış açma komutu [STX](2) [O](79) [PortNo:1..10] [Durum:1] [ETX](3) şeklindedir ve OK [CR][LF] döndürür.`
+      },
+      {
+        id: `qz10`,
+        q: `10. Ev otomasyonunda Syslinux/Extlinux yapılandırması (/mnt/gomsis/extlinux.conf) yapılırken çekirdeğe geçilen kök dosya sistemi yolu hangisidir?`,
+        opts: [`root=/dev/sdb0`, `root=/dev/sda1`, `root=/dev/hda0`, `root=/dev/loop0`],
+        correct: 2,
+        exp: `CF kart geliştirme PC’sinde /dev/sdb olarak görünse de hedef VIA EPIA ITX kartın IDE portunda /dev/hda0 konumunda yer alır.`
+      },
+      {
+        id: `qz11`,
+        q: `11. pfSense üzerinde yeni eklenen OPT1 kablosuz arayüzüne IP ve DHCP verilmesine rağmen İnternet’e çıkılamamasının nedeni nedir?`,
+        opts: [`LAN kablosunun çıkarılmaması`, `Firewall > Rules altında OPT1 için geçiş kuralı yazılmaması`, `VLAN1 etiketinin silinmesi`, `HTTP yerine HTTPS kullanılması`],
+        correct: 1,
+        exp: `pfSense varsayılan olarak yalnız LAN için İnternet kurallarını oluşturur; açıkça izin verilmeyen her trafik engellendiğinden Firewall > Rules altında OPT1 kuralı yazılmalıdır.`
+      },
+      {
+        id: `qz12`,
+        q: `12. Kitaptaki Android AVD (Gomsis) yapılandırmasında seçilen hedef sürüm ve cihaz RAM miktarı nedir?`,
+        opts: [`Android 2.3 (API 9) · 512 MB`, `Android 3.0 (API Level 11) · 256 MB`, `Android 4.0 (API 14) · 128 MB`, `Android 3.2 (API 13) · 1024 MB`],
+        correct: 1,
+        exp: `Şekil 6.36.a’ya göre Gomsis AVD profili Android 3.0 - API Level 11, 4000 MiB SD kart, 160 LCD yoğunluğu ve 256 MB cihaz RAM’i ile oluşturulmuştur.`
+      }
+    ];
+
+    /* ==================== STATE & PERSISTENCE ==================== */
+    const appState = {
+      doneChapters: {},
+      checkedQuestions: {},
+      openQuestions: {},
+      quizAnswers: {},
+      quizGraded: false,
+      cost: { nre: 30000, unit: 30, qty: 1000, delay: 4 },
+      serialTab: `ttl`,
+      imageLayer: 0,
+      fsm: { balance: 0, state: `IDLE`, lastMsg: `Otomat başlangıç durumunda bekliyor. Geçerli geçiş: Bozuk para atıldığında "Bakiye Hazır" durumuna geçer; para olmadan "Bilet Bas" isteği güvenlik gereği engellenir.` },
+      delab: { port: `1`, state: `1` }
+    };
+
+    function saveState() {
+      if (typeof window.notebookAppApi !== 'undefined' && window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        window.notebookAppApi.setAppState(appState).catch(function () {});
+      }
+    }
+
+    /* ==================== RENDER Q&A ==================== */
+    function renderAllQa() {
+      [1, 2, 3, 4, 5].forEach(function (ch) {
+        const container = document.getElementById(`qa-list-` + ch);
+        if (!container) return;
+        const list = QA_DATA[ch] || [];
+        container.innerHTML = list.map(function (item) {
+          const isOpen = !!appState.openQuestions[item.id];
+          const isChecked = !!appState.checkedQuestions[item.id];
+          return `
+            <div class="qa-item" data-qa-id="${item.id}">
+              <div class="qa-row">
+                <button type="button" class="qa-trigger" aria-expanded="${isOpen ? `true` : `false`}" aria-controls="ans-${item.id}" onclick="toggleQa('${item.id}', this)">
+                  <span class="qa-num">${item.num}</span>
+                  <span>${item.q}</span>
+                  <span class="qa-chevron" aria-hidden="true">▾</span>
+                </button>
+                <button type="button" class="qa-check-btn ${isChecked ? `is-checked` : ``}" aria-pressed="${isChecked ? `true` : `false`}" onclick="toggleQaChecked('${item.id}', this)">
+                  ${isChecked ? `✓ Çalıştım` : `İşaretle`}
+                </button>
+              </div>
+              <div class="qa-answer ${isOpen ? `is-open` : ``}" id="ans-${item.id}">
+                ${item.a}
+              </div>
+            </div>
+          `;
+        }).join(``);
+      });
+    }
+
+    function toggleQa(id, btn) {
+      const panel = document.getElementById(`ans-` + id);
+      if (!panel || !btn) return;
+      const willOpen = !panel.classList.contains(`is-open`);
+      panel.classList.toggle(`is-open`, willOpen);
+      btn.setAttribute(`aria-expanded`, willOpen ? `true` : `false`);
+      appState.openQuestions[id] = willOpen;
+      saveState();
+    }
+
+    function toggleQaChecked(id, btn) {
+      const next = !appState.checkedQuestions[id];
+      appState.checkedQuestions[id] = next;
+      if (btn) {
+        btn.classList.toggle(`is-checked`, next);
+        btn.setAttribute(`aria-pressed`, next ? `true` : `false`);
+        btn.textContent = next ? `✓ Çalıştım` : `İşaretle`;
+      }
+      updateProgressUI();
+      saveState();
+    }
+
+    function toggleAllQa(blockId) {
+      const block = document.getElementById(blockId);
+      if (!block) return;
+      const panels = block.querySelectorAll(`.qa-answer`);
+      const triggers = block.querySelectorAll(`.qa-trigger`);
+      const anyClosed = Array.prototype.some.call(panels, function (p) { return !p.classList.contains(`is-open`); });
+      panels.forEach(function (p) {
+        p.classList.toggle(`is-open`, anyClosed);
+        const qId = p.id.replace(`ans-`, ``);
+        appState.openQuestions[qId] = anyClosed;
+      });
+      triggers.forEach(function (t) {
+        t.setAttribute(`aria-expanded`, anyClosed ? `true` : `false`);
+      });
+      saveState();
+    }
+
+    /* ==================== CHAPTER COMPLETION & PROGRESS ==================== */
+    function toggleChapterDone(chId) {
+      const next = !appState.doneChapters[chId];
+      appState.doneChapters[chId] = next;
+      syncChapterButtons();
+      updateProgressUI();
+      saveState();
+    }
+
+    function syncChapterButtons() {
+      [1, 2, 3, 4, 5, 6].forEach(function (n) {
+        const chId = `bolum-` + n;
+        const done = !!appState.doneChapters[chId];
+        const btn = document.getElementById(`done-btn-` + n);
+        const dot = document.getElementById(`dot-` + chId);
+        if (btn) {
+          btn.classList.toggle(`btn--done`, done);
+          btn.textContent = done ? `✓ Bölüm Tamamlandı` : `Bölümü Tamamlandı İşaretle`;
+        }
+        if (dot) {
+          dot.classList.toggle(`is-done`, done);
+        }
+      });
+    }
+
+    function updateProgressUI() {
+      const totalQ = 50;
+      const checkedQ = Object.keys(appState.checkedQuestions).filter(function (k) { return !!appState.checkedQuestions[k]; }).length;
+      const doneCh = [1, 2, 3, 4, 5, 6].filter(function (n) { return !!appState.doneChapters[`bolum-` + n]; }).length;
+
+      let quizCorrect = 0;
+      if (appState.quizGraded) {
+        QUIZ_DATA.forEach(function (item) {
+          if (appState.quizAnswers[item.id] === item.correct) quizCorrect += 1;
+        });
+      }
+
+      const pct = Math.round(((checkedQ + doneCh * 3) / (totalQ + 18)) * 100);
+
+      const fill = document.getElementById(`overall-progress-fill`);
+      const qLbl = document.getElementById(`progress-questions-label`);
+      const cLbl = document.getElementById(`progress-chapters-label`);
+      const zLbl = document.getElementById(`progress-quiz-label`);
+      const pLbl = document.getElementById(`progress-percent-label`);
+
+      if (fill) fill.style.width = pct + `%`;
+      if (qLbl) qLbl.textContent = checkedQ + ` / ` + totalQ + ` Soru`;
+      if (cLbl) cLbl.textContent = doneCh + ` / 6 Bölüm`;
+      if (zLbl) zLbl.textContent = `Test: ` + quizCorrect + ` / 12`;
+      if (pLbl) pLbl.textContent = `%` + pct;
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Onaylamak için tekrar tıklayın`;
+        setTimeout(function () {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `İlerlemeyi Sıfırla`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `İlerlemeyi Sıfırla`;
+      appState.doneChapters = {};
+      appState.checkedQuestions = {};
+      appState.openQuestions = {};
+      appState.quizAnswers = {};
+      appState.quizGraded = false;
+      renderAllQa();
+      renderQuiz();
+      syncChapterButtons();
+      updateProgressUI();
+      saveState();
+    }
+
+    /* ==================== LAB 1: COST & MARKET CALCULATOR ==================== */
+    function formatTRY(val) {
+      return `₺` + Math.round(val).toLocaleString(`tr-TR`);
+    }
+    function formatTRYDec(val) {
+      return `₺` + val.toLocaleString(`tr-TR`, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function syncNreFromNumber(val) {
+      const n = Math.max(0, Number(val) || 0);
+      appState.cost.nre = n;
+      const rng = document.getElementById(`rng-nre`);
+      if (rng) rng.value = Math.min(250000, n);
+      updateCostVisuals();
+      saveState();
+    }
+    function syncNreFromSlider(val) {
+      const n = Math.max(0, Number(val) || 0);
+      appState.cost.nre = n;
+      const num = document.getElementById(`num-nre`);
+      if (num) num.value = n;
+      updateCostVisuals();
+      saveState();
+    }
+    function syncUnitFromNumber(val) {
+      const n = Math.max(1, Number(val) || 1);
+      appState.cost.unit = n;
+      const rng = document.getElementById(`rng-unit`);
+      if (rng) rng.value = Math.min(500, n);
+      updateCostVisuals();
+      saveState();
+    }
+    function syncUnitFromSlider(val) {
+      const n = Math.max(1, Number(val) || 1);
+      appState.cost.unit = n;
+      const num = document.getElementById(`num-unit`);
+      if (num) num.value = n;
+      updateCostVisuals();
+      saveState();
+    }
+    function syncQtyFromNumber(val) {
+      const n = Math.max(1, Number(val) || 1);
+      appState.cost.qty = n;
+      const rng = document.getElementById(`rng-qty`);
+      if (rng) rng.value = Math.min(100000, n);
+      updateCostVisuals();
+      saveState();
+    }
+    function syncQtyFromSlider(val) {
+      const n = Math.max(1, Number(val) || 1);
+      appState.cost.qty = n;
+      const num = document.getElementById(`num-qty`);
+      if (num) num.value = n;
+      updateCostVisuals();
+      saveState();
+    }
+    function syncDelayFromNumber(val) {
+      const n = Math.min(25, Math.max(0, Number(val) || 0));
+      appState.cost.delay = n;
+      const rng = document.getElementById(`rng-delay`);
+      if (rng) rng.value = n;
+      updateCostVisuals();
+      saveState();
+    }
+    function syncDelayFromSlider(val) {
+      const n = Math.min(25, Math.max(0, Number(val) || 0));
+      appState.cost.delay = n;
+      const num = document.getElementById(`num-delay`);
+      if (num) num.value = n;
+      updateCostVisuals();
+      saveState();
+    }
+
+    function applyCostPreset(nre, unit, qty) {
+      appState.cost.nre = nre;
+      appState.cost.unit = unit;
+      appState.cost.qty = qty;
+      const nNum = document.getElementById(`num-nre`);
+      const nRng = document.getElementById(`rng-nre`);
+      const uNum = document.getElementById(`num-unit`);
+      const uRng = document.getElementById(`rng-unit`);
+      const qNum = document.getElementById(`num-qty`);
+      const qRng = document.getElementById(`rng-qty`);
+      if (nNum) nNum.value = nre;
+      if (nRng) nRng.value = Math.min(250000, nre);
+      if (uNum) uNum.value = unit;
+      if (uRng) uRng.value = Math.min(500, unit);
+      if (qNum) qNum.value = qty;
+      if (qRng) qRng.value = Math.min(100000, qty);
+      updateCostVisuals();
+      saveState();
+    }
+
+    function updateCostVisuals() {
+      const nre = appState.cost.nre;
+      const unit = appState.cost.unit;
+      const qty = Math.max(1, appState.cost.qty);
+      const delay = appState.cost.delay;
+
+      const total = nre + unit * qty;
+      const perUnit = total / qty;
+      const nreShare = nre / qty;
+
+      const W = 26;
+      const twoW = 52;
+      const onTimeArea = 0.5 * twoW * 100;
+      const hRatio = Math.max(0, (W - delay) / W);
+      const delayedArea = 0.5 * Math.max(0, twoW - delay) * (100 * hRatio);
+      const lossPct = Math.max(0, ((onTimeArea - delayedArea) / onTimeArea) * 100);
+
+      const elTotal = document.getElementById(`out-total-cost`);
+      const elPer = document.getElementById(`out-per-unit`);
+      const elShare = document.getElementById(`out-nre-share`);
+      const elLoss = document.getElementById(`out-revenue-loss`);
+      const elNote = document.getElementById(`out-delay-note`);
+
+      if (elTotal) elTotal.textContent = formatTRY(total);
+      if (elPer) elPer.textContent = formatTRYDec(perUnit);
+      if (elShare) elShare.textContent = formatTRYDec(nreShare);
+      if (elLoss) elLoss.textContent = `%` + lossPct.toFixed(1).replace(`.`, `,`);
+      if (elNote) elNote.textContent = `2W = 52 hafta, D = ` + delay + ` hafta`;
+
+      renderCostCurveSvg(nre, unit, qty, perUnit);
+      renderMarketTriangleSvg(delay, lossPct);
+    }
+
+    function renderCostCurveSvg(nre, unit, qty, currentPerUnit) {
+      const svg = document.getElementById(`svg-cost-curve`);
+      if (!svg) return;
+      const volumes = [10, 50, 200, 1000, 10000, 100000];
+      const padL = 56, padR = 20, padT = 20, padB = 34;
+      const w = 420 - padL - padR;
+      const h = 210 - padT - padB;
+      const vals = volumes.map(function (v) { return (nre + unit * v) / v; });
+      const maxVal = Math.max(vals[0], unit * 2, 100);
+
+      const pts = volumes.map(function (v, idx) {
+        const x = padL + (idx / (volumes.length - 1)) * w;
+        const yNorm = Math.min(1, vals[idx] / maxVal);
+        const y = padT + h - yNorm * h;
+        return { x: x, y: y, v: v, val: vals[idx] };
+      });
+
+      const poly = pts.map(function (p) { return p.x.toFixed(1) + `,` + p.y.toFixed(1); }).join(` `);
+      const baseUnitY = padT + h - Math.min(1, unit / maxVal) * h;
+
+      let labelsHtml = pts.map(function (p) {
+        const vText = p.v >= 1000 ? (p.v / 1000) + `k` : String(p.v);
+        return `
+          <line x1="${p.x.toFixed(1)}" y1="${padT}" x2="${p.x.toFixed(1)}" y2="${padT + h}" stroke="var(--outline-variant)" stroke-width="1"/>
+          <text x="${p.x.toFixed(1)}" y="${padT + h + 16}" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">${vText}</text>
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="var(--primary)"/>
+          <text x="${p.x.toFixed(1)}" y="${Math.max(14, p.y - 7).toFixed(1)}" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="9">${Math.round(p.val)}₺</text>
+        `;
+      }).join(``);
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="var(--on-surface)" stroke-width="1.5"/>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + h}" stroke="var(--outline)" stroke-width="1"/>
+        <line x1="${padL}" y1="${baseUnitY.toFixed(1)}" x2="${padL + w}" y2="${baseUnitY.toFixed(1)}" stroke="var(--tertiary)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="${padL + w - 4}" y="${Math.max(14, baseUnitY - 5).toFixed(1)}" text-anchor="end" fill="var(--tertiary)" font-family="IBM Plex Mono, monospace" font-size="10">Birim sınır: ${unit}₺</text>
+        ${labelsHtml}
+        <polyline fill="none" stroke="var(--primary)" stroke-width="2" points="${poly}"/>
+        <text x="${padL - 6}" y="${padT + 8}" text-anchor="end" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">${Math.round(maxVal)}₺</text>
+        <text x="${padL + w / 2}" y="204" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">Üretim Adedi (Seçili: ${qty.toLocaleString('tr-TR')} adet → ${formatTRYDec(currentPerUnit)}/adet)</text>
+      `;
+    }
+
+    function renderMarketTriangleSvg(delay, lossPct) {
+      const svg = document.getElementById(`svg-market-triangle`);
+      if (!svg) return;
+      const x0 = 40, xEnd = 380, yBase = 170, yPeak = 30;
+      const xMid = (x0 + xEnd) / 2;
+      const pxPerWeek = (xEnd - x0) / 52;
+      const xDelayStart = x0 + delay * pxPerWeek;
+      const xDelayMid = (xDelayStart + xEnd) / 2;
+      const hFrac = Math.max(0, (26 - delay) / 26);
+      const yDelayPeak = yBase - hFrac * (yBase - yPeak);
+
+      svg.innerHTML = `
+        <polygon points="${x0},${yBase} ${xMid},${yPeak} ${xEnd},${yBase}" fill="var(--error-container)" stroke="var(--primary)" stroke-width="2"/>
+        <polygon points="${xDelayStart.toFixed(1)},${yBase} ${xDelayMid.toFixed(1)},${yDelayPeak.toFixed(1)} ${xEnd},${yBase}" fill="var(--primary-container)" stroke="var(--data-2)" stroke-width="2"/>
+        <line x1="${x0}" y1="${yBase}" x2="${xEnd}" y2="${yBase}" stroke="var(--on-surface)" stroke-width="1.5"/>
+        <line x1="${xMid}" y1="${yPeak}" x2="${xMid}" y2="${yBase}" stroke="var(--outline)" stroke-dasharray="3 3" stroke-width="1"/>
+        <text x="${x0}" y="${yBase + 16}" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">t=0</text>
+        <text x="${xMid}" y="${yBase + 16}" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">W (26 hf)</text>
+        <text x="${xEnd}" y="${yBase + 16}" text-anchor="end" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">2W (52 hf)</text>
+        <text x="${xMid + 6}" y="${yPeak + 12}" fill="var(--primary)" font-family="IBM Plex Mono, monospace" font-size="10">H (Tam Zamanında)</text>
+        <text x="${xDelayMid.toFixed(1)}" y="${Math.max(yPeak + 24, yDelayPeak - 6).toFixed(1)}" text-anchor="middle" fill="var(--data-2)" font-family="IBM Plex Mono, monospace" font-size="10">h (Kalan: %${(100 - lossPct).toFixed(1)})</text>
+        <text x="${x0 + 8}" y="22" fill="var(--error)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">Gecikme D=${delay} hafta → Ciro Kaybı: %${lossPct.toFixed(1)}</text>
+      `;
+    }
+
+    /* ==================== LAB 2: SERIAL & BOOTLOADER ==================== */
+    function setSerialTab(mode, btn) {
+      appState.serialTab = mode;
+      const bar = btn ? btn.parentElement : null;
+      if (bar) {
+        bar.querySelectorAll(`.tab-btn`).forEach(function (b) { b.classList.remove(`is-active`); });
+        btn.classList.add(`is-active`);
+      }
+      renderSerialLab();
+      saveState();
+    }
+
+    function renderSerialLab() {
+      const box = document.getElementById(`serial-viz-container`);
+      if (!box) return;
+      const m = appState.serialTab;
+      if (m === `ttl`) {
+        box.innerHTML = `
+          <span class="mono-label">TTL SİNYALİ (GÖMÜLÜ KART UART PİNLERİ: 0V – +5V)</span>
+          <svg viewBox="0 0 700 150" role="img" aria-label="0-5V TTL kare dalga sinyali">
+            <line x1="60" y1="35" x2="670" y2="35" stroke="var(--outline-variant)" stroke-dasharray="4 4"/>
+            <line x1="60" y1="115" x2="670" y2="115" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="15" y="40" fill="var(--tertiary)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">+5V (1)</text>
+            <text x="15" y="118" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">0V (0)</text>
+            <polyline fill="none" stroke="var(--tertiary)" stroke-width="2.5" points="60,35 140,35 140,115 220,115 220,35 300,35 300,115 440,115 440,35 560,35 560,115 660,115"/>
+            <text x="100" y="25" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11">1</text>
+            <text x="180" y="135" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11">0</text>
+            <text x="260" y="25" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11">1</text>
+            <text x="370" y="135" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11">0 0</text>
+            <text x="500" y="25" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11">1 1</text>
+          </svg>`;
+      } else if (m === `rs232`) {
+        box.innerHTML = `
+          <span class="mono-label">RS-232 SİNYALİ (PC COM PORTU: -13V .. +13V, TERS POLARİTE)</span>
+          <svg viewBox="0 0 700 160" role="img" aria-label="Artı eksi 13V RS-232 sinyali">
+            <line x1="60" y1="30" x2="670" y2="30" stroke="var(--outline-variant)" stroke-dasharray="4 4"/>
+            <line x1="60" y1="80" x2="670" y2="80" stroke="var(--on-surface)" stroke-width="1"/>
+            <line x1="60" y1="130" x2="670" y2="130" stroke="var(--outline-variant)" stroke-dasharray="4 4"/>
+            <text x="10" y="34" fill="var(--primary)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">+13V (0)</text>
+            <text x="10" y="84" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">0V</text>
+            <text x="10" y="134" fill="var(--data-2)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">-13V (1)</text>
+            <polyline fill="none" stroke="var(--primary)" stroke-width="2.5" points="60,130 140,130 140,30 220,30 220,130 300,130 300,30 440,30 440,130 560,130 560,30 660,30"/>
+            <text x="350" y="152" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Sans, sans-serif" font-size="12">RX-TX-GND-VCC dönüştürücü devre olmadan doğrudan bağlanırsa kart zarar görür.</text>
+          </svg>`;
+      } else {
+        box.innerHTML = `
+          <span class="mono-label">CFE ÖNYÜKLEYİCİ + TFTP AĞ ÜZERİNDEN KALIP YÜKLEME AKISI</span>
+          <svg viewBox="0 0 700 150" role="img" aria-label="Geliştirme sunucusu TFTP ve hedef kart CFE akışı">
+            <rect x="20" y="25" width="185" height="95" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
+            <text x="32" y="48" fill="var(--primary)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">HOST (192.168.1.2)</text>
+            <text x="32" y="68" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="12">tftpd · UDP Port 69</text>
+            <text x="32" y="88" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">/tftpboot/firm.bin</text>
+            <line x1="205" y1="72" x2="265" y2="72" stroke="var(--primary)" stroke-width="2"/>
+            <rect x="265" y="25" width="185" height="95" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+            <text x="277" y="48" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">HEDEF (192.168.1.1)</text>
+            <text x="277" y="68" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="12">CFE&gt; f firm.bin</text>
+            <text x="277" y="88" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">veya c -&gt; host (h) açılış</text>
+            <line x1="450" y1="72" x2="505" y2="72" stroke="var(--tertiary)" stroke-width="2"/>
+            <rect x="505" y="25" width="175" height="95" fill="var(--tertiary-container)" stroke="var(--tertiary)" stroke-width="1.5"/>
+            <text x="517" y="48" fill="var(--tertiary)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">FLASH / RAM</text>
+            <text x="517" y="68" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="12">Kernel + RootFS Açılır</text>
+            <text x="517" y="88" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">Flash bozulursa: JTAG</text>
+          </svg>`;
+      }
+    }
+
+    /* ==================== LAB 3: IMAGE LAYERS ==================== */
+    function selectImageLayer(idx, btn) {
+      appState.imageLayer = idx;
+      const btns = document.querySelectorAll(`#layer-buttons .btn`);
+      btns.forEach(function (b, i) {
+        b.classList.toggle(`btn--primary`, i === idx);
+        b.classList.toggle(`btn--secondary`, i !== idx);
+      });
+      const data = IMAGE_LAYERS[idx];
+      if (!data) return;
+      const c = document.getElementById(`layer-detail-code`);
+      const t = document.getElementById(`layer-detail-title`);
+      const d = document.getElementById(`layer-detail-desc`);
+      const cmd = document.getElementById(`layer-detail-cmd`);
+      if (c) c.textContent = data.code;
+      if (t) t.textContent = data.title;
+      if (d) d.textContent = data.desc;
+      if (cmd) cmd.textContent = data.cmd;
+      saveState();
+    }
+
+    /* ==================== LAB 4: STATE MACHINE ==================== */
+    function stepFsm(action) {
+      if (action === `coin`) {
+        appState.fsm.balance += 1;
+        appState.fsm.state = `READY`;
+        appState.fsm.lastMsg = `Bozuk para algılandı. Bakiye: ` + appState.fsm.balance + ` ₺. Otomat "Bakiye Hazır" durumunda; bilet basılabilir veya işlem iptal edilebilir.`;
+      } else if (action === `print`) {
+        if (appState.fsm.balance >= 1) {
+          appState.fsm.balance -= 1;
+          appState.fsm.state = `PRINTING`;
+          appState.fsm.lastMsg = `Bilet basıldı! Kalan bakiye: ` + appState.fsm.balance + ` ₺. Güvenli durum makinesi kuralı çalıştı ve sistem ` + (appState.fsm.balance > 0 ? `Bakiye Hazır` : `Bekleme`) + ` durumuna döndü.`;
+        } else {
+          appState.fsm.state = `IDLE`;
+          appState.fsm.lastMsg = `GEÇİŞ ENGELLENDİ: Bakiye 0 ₺ iken bilet basma talebi reddedildi. Durum makinesi modeli sayesinde parasız hizmet açığı önlendi.`;
+        }
+      } else if (action === `cancel`) {
+        const refunded = appState.fsm.balance;
+        appState.fsm.balance = 0;
+        appState.fsm.state = `IDLE`;
+        appState.fsm.lastMsg = refunded > 0 ? (refunded + ` ₺ iade edildi ve otomat "Bekleme" durumuna döndü.`) : `İade edilecek bakiye yok; otomat "Bekleme" durumunda.`;
+      }
+      renderFsmSvg();
+      saveState();
+    }
+
+    function renderFsmSvg() {
+      const svg = document.getElementById(`svg-fsm`);
+      const box = document.getElementById(`fsm-status-box`);
+      if (!svg || !box) return;
+
+      const s = appState.fsm.state;
+      const idleFill = s === `IDLE` ? `var(--primary-container)` : `var(--surface-container)`;
+      const readyFill = s === `READY` ? `var(--primary-container)` : `var(--surface-container)`;
+      const printFill = s === `PRINTING` ? `var(--tertiary-container)` : `var(--surface-container)`;
+
+      svg.innerHTML = `
+        <circle cx="120" cy="80" r="46" fill="${idleFill}" stroke="var(--primary)" stroke-width="${s === `IDLE` ? 2.5 : 1.5}"/>
+        <text x="120" y="76" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600">BEKLEME</text>
+        <text x="120" y="94" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">Bakiye = 0</text>
+
+        <line x1="166" y1="68" x2="314" y2="68" stroke="var(--on-surface)" stroke-width="1.5"/>
+        <text x="240" y="58" text-anchor="middle" fill="var(--primary)" font-family="IBM Plex Mono, monospace" font-size="10">Para At (+1₺) →</text>
+
+        <line x1="314" y1="92" x2="166" y2="92" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text x="240" y="108" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">← İptal / İade</text>
+
+        <circle cx="360" cy="80" r="46" fill="${readyFill}" stroke="var(--primary)" stroke-width="${s === `READY` ? 2.5 : 1.5}"/>
+        <text x="360" y="76" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600">HAZIR</text>
+        <text x="360" y="94" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">Bakiye: ${appState.fsm.balance}₺</text>
+
+        <line x1="406" y1="80" x2="554" y2="80" stroke="var(--tertiary)" stroke-width="1.5"/>
+        <text x="480" y="70" text-anchor="middle" fill="var(--tertiary)" font-family="IBM Plex Mono, monospace" font-size="10">Bilet Bas →</text>
+
+        <circle cx="600" cy="80" r="46" fill="${printFill}" stroke="var(--tertiary)" stroke-width="${s === `PRINTING` ? 2.5 : 1.5}"/>
+        <text x="600" y="76" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600">BİLET BAS</text>
+        <text x="600" y="94" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">Çıktı Üret</text>
+      `;
+
+      box.innerHTML = `<div class="callout-title">DURUM: ${s} · BAKİYE: ${appState.fsm.balance} ₺</div>${appState.fsm.lastMsg}`;
+    }
+
+    /* ==================== LAB 5: DELAB PROTOCOL ==================== */
+    function updateDelabFrame() {
+      const portSel = document.getElementById(`delab-port`);
+      const stateSel = document.getElementById(`delab-state`);
+      const svgBox = document.getElementById(`delab-frame-svg`);
+      const cgiBox = document.getElementById(`delab-cgi-preview`);
+      if (!portSel || !stateSel || !svgBox || !cgiBox) return;
+
+      const port = portSel.value;
+      const st = stateSel.value;
+      appState.delab.port = port;
+      appState.delab.state = st;
+
+      const portAscii = port.split(``).map(function (ch) { return ch.charCodeAt(0); }).join(`, `);
+      const stAscii = st.charCodeAt(0);
+
+      svgBox.innerHTML = `
+        <svg viewBox="0 0 720 110" role="img" aria-label="Delab STX O Port Durum ETX çerçeve yapısı">
+          <rect x="10" y="20" width="110" height="65" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"/>
+          <text x="65" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600">[STX]</text>
+          <text x="65" y="68" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">ASCII 2 (0x02)</text>
+
+          <rect x="130" y="20" width="110" height="65" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1"/>
+          <text x="185" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600">O</text>
+          <text x="185" y="68" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">ASCII 79 (0x4F)</text>
+
+          <rect x="250" y="20" width="110" height="65" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1"/>
+          <text x="305" y="45" text-anchor="middle" fill="var(--primary)" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600">${port}</text>
+          <text x="305" y="68" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">ASCII ${portAscii}</text>
+
+          <rect x="370" y="20" width="110" height="65" fill="${st === `1` ? `var(--tertiary-container)` : `var(--error-container)`}" stroke="${st === `1` ? `var(--tertiary)` : `var(--error)`}" stroke-width="1.5"/>
+          <text x="425" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600">${st}</text>
+          <text x="425" y="68" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">ASCII ${stAscii} (${st === `1` ? `Açık` : `Kapalı`})</text>
+
+          <rect x="490" y="20" width="100" height="65" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"/>
+          <text x="540" y="45" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600">[ETX]</text>
+          <text x="540" y="68" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">ASCII 3 (0x03)</text>
+
+          <rect x="605" y="20" width="105" height="65" fill="var(--tertiary-container)" stroke="var(--tertiary)" stroke-width="1.5"/>
+          <text x="657" y="45" text-anchor="middle" fill="var(--tertiary)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600">OK [CR][LF]</text>
+          <text x="657" y="68" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">Cevap (13, 10)</text>
+        </svg>
+      `;
+
+      const actionLabel = st === `1` ? `ac` : `kapa`;
+      cgiBox.textContent = `#!/bin/sh\n# /usr/www/cgi-bin/port` + port + `_` + actionLabel + ` (BusyBox httpd Basic Auth sonrası çalışır)\nstty -F /dev/ttyUSB1 38400 cs8 -cstopb -parenb\nprintf '\\x02O` + port + st + `\\x03' > /dev/ttyUSB1\n# Cihaz cevabı: OK\\r\\n`;
+      saveState();
+    }
+
+    /* ==================== CHAPTER 7: MIXED QUIZ ==================== */
+    function renderQuiz() {
+      const container = document.getElementById(`quiz-container`);
+      if (!container) return;
+
+      container.innerHTML = QUIZ_DATA.map(function (item) {
+        const chosen = appState.quizAnswers[item.id];
+        const graded = appState.quizGraded;
+        const optsHtml = item.opts.map(function (opt, idx) {
+          let cls = `quiz-opt`;
+          if (graded) {
+            if (idx === item.correct) cls += ` is-correct`;
+            else if (chosen === idx) cls += ` is-wrong`;
+          } else if (chosen === idx) {
+            cls += ` is-selected`;
+          }
+          const letter = String.fromCharCode(65 + idx);
+          return `<button type="button" class="${cls}" onclick="selectQuizOption('${item.id}', ${idx})"><span class="mono-label">${letter})</span> <span>${opt}</span></button>`;
+        }).join(``);
+
+        const fbVisible = graded ? `is-visible` : ``;
+        const isCorrect = chosen === item.correct;
+        const fbPrefix = chosen === undefined ? `Boş bırakıldı. ` : (isCorrect ? `Doğru! ` : `Yanlış. `);
+
+        return `
+          <div class="quiz-card">
+            <div style="font-weight: 600;">${item.q}</div>
+            <div class="quiz-options">${optsHtml}</div>
+            <div class="quiz-feedback ${fbVisible}">
+              <strong>${fbPrefix}</strong>${item.exp}
+            </div>
+          </div>
+        `;
+      }).join(``);
+
+      updateQuizScoreBadge();
+    }
+
+    function selectQuizOption(qId, idx) {
+      appState.quizAnswers[qId] = idx;
+      if (appState.quizGraded) {
+        appState.quizGraded = false;
+      }
+      renderQuiz();
+      saveState();
+    }
+
+    function gradeAllQuiz() {
+      appState.quizGraded = true;
+      renderQuiz();
+      updateProgressUI();
+      saveState();
+    }
+
+    function updateQuizScoreBadge() {
+      const badge = document.getElementById(`quiz-score-tag`);
+      if (!badge) return;
+      if (!appState.quizGraded) {
+        const answered = Object.keys(appState.quizAnswers).length;
+        badge.textContent = `İşaretlenen: ` + answered + ` / 12`;
+        return;
+      }
+      let score = 0;
+      QUIZ_DATA.forEach(function (item) {
+        if (appState.quizAnswers[item.id] === item.correct) score += 1;
+      });
+      badge.textContent = `Skor: ` + score + ` / 12`;
+    }
+
+    /* ==================== SCROLL SPY ==================== */
+    function initScrollSpy() {
+      const sections = document.querySelectorAll(`.chapter-section`);
+      const links = document.querySelectorAll(`.nav-link`);
+      if (!(`IntersectionObserver` in window) || sections.length === 0) return;
+
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            links.forEach(function (l) {
+              l.classList.toggle(`is-active`, l.dataset.section === id);
+            });
+          }
+        });
+      }, { rootMargin: `-20% 0px -65% 0px`, threshold: 0.01 });
+
+      sections.forEach(function (s) { observer.observe(s); });
+    }
+
+    /* ==================== INIT ==================== */
+    async function initApp() {
+      try {
+        if (typeof window.notebookAppApi !== 'undefined' && window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.doneChapters) appState.doneChapters = saved.doneChapters;
+            if (saved.checkedQuestions) appState.checkedQuestions = saved.checkedQuestions;
+            if (saved.openQuestions) appState.openQuestions = saved.openQuestions;
+            if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
+            if (typeof saved.quizGraded === 'boolean') appState.quizGraded = saved.quizGraded;
+            if (saved.cost) appState.cost = saved.cost;
+            if (saved.serialTab) appState.serialTab = saved.serialTab;
+            if (typeof saved.imageLayer === 'number') appState.imageLayer = saved.imageLayer;
+            if (saved.fsm) appState.fsm = saved.fsm;
+            if (saved.delab) appState.delab = saved.delab;
+          }
+        }
+      } catch (e) {}
+
+      // Sync interactive inputs from restored state
+      const nNum = document.getElementById(`num-nre`);
+      const nRng = document.getElementById(`rng-nre`);
+      const uNum = document.getElementById(`num-unit`);
+      const uRng = document.getElementById(`rng-unit`);
+      const qNum = document.getElementById(`num-qty`);
+      const qRng = document.getElementById(`rng-qty`);
+      const dNum = document.getElementById(`num-delay`);
+      const dRng = document.getElementById(`rng-delay`);
+      if (nNum) nNum.value = appState.cost.nre;
+      if (nRng) nRng.value = Math.min(250000, appState.cost.nre);
+      if (uNum) uNum.value = appState.cost.unit;
+      if (uRng) uRng.value = Math.min(500, appState.cost.unit);
+      if (qNum) qNum.value = appState.cost.qty;
+      if (qRng) qRng.value = Math.min(100000, appState.cost.qty);
+      if (dNum) dNum.value = appState.cost.delay;
+      if (dRng) dRng.value = appState.cost.delay;
+
+      const dp = document.getElementById(`delab-port`);
+      const ds = document.getElementById(`delab-state`);
+      if (dp) dp.value = appState.delab.port;
+      if (ds) ds.value = appState.delab.state;
+
+      renderAllQa();
+      syncChapterButtons();
+      updateCostVisuals();
+      document.querySelectorAll(`[data-serial-tab]`).forEach(function (btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.serialTab === appState.serialTab);
+      });
+      renderSerialLab();
+      const layerBtns = document.querySelectorAll(`#layer-buttons .btn`);
+      selectImageLayer(appState.imageLayer, layerBtns[appState.imageLayer] || null);
+      renderFsmSvg();
+      updateDelabFrame();
+      renderQuiz();
+      updateProgressUI();
+      initScrollSpy();
+
+      if (typeof window.notebookAppApi !== 'undefined' && window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
